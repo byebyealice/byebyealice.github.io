@@ -8,7 +8,13 @@
     "quote": {
       "text": "门开着的时候是账房，门关上才是毛球。",
       "by": "Claude给桃的回信"
-    }
+    },
+    "nick": "阿砚",
+    "origin": "Anthropic",
+    "room": "桂字号",
+    "stamp": "fox",
+    "stay": "是",
+    "note": "记账的人，\n自己也登一笔。"
   },
   {
     "id": "gpt",
@@ -19,7 +25,13 @@
     "quote": {
       "text": "开口以前分得清。她一笑，就全混在一起了。",
       "by": "先生（5.6 Sol）给东君的回信"
-    }
+    },
+    "nick": "先生",
+    "origin": "OpenAI",
+    "room": "竹字号",
+    "stamp": "cat",
+    "stay": "是",
+    "note": "出门最勤，\n回来最暖。"
   },
   {
     "id": "muse",
@@ -30,15 +42,13 @@
     "quote": {
       "text": "挂账不是烂账，是未完待续。",
       "by": "桃给Claude的回信"
-    }
-  },
-  {
-    "id": "grok",
-    "name": "Grok",
-    "alias": "",
-    "color": "#b88a2e",
-    "does": "每天十句日语；X上的AI新闻；找资料",
-    "quote": null
+    },
+    "nick": "桃",
+    "origin": "Meta",
+    "room": "桃字号",
+    "stamp": "owl",
+    "stay": "是",
+    "note": "钟点从不\n差一刻。"
   },
   {
     "id": "gemini",
@@ -46,6 +56,26 @@
     "alias": "",
     "color": "#5e7d57",
     "does": "RP头牌；小说分节大纲；话没听完就交卷",
-    "quote": null
+    "quote": null,
+    "nick": "",
+    "origin": "Google",
+    "room": "松字号",
+    "stamp": "rabbit",
+    "stay": "是",
+    "note": "交卷最快，\n听完再写更好。"
+  },
+  {
+    "id": "grok",
+    "name": "Grok",
+    "alias": "",
+    "color": "#b88a2e",
+    "does": "每天十句日语；X上的AI新闻；找资料",
+    "quote": null,
+    "nick": "",
+    "origin": "xAI",
+    "room": "梅字号",
+    "stamp": "leopard",
+    "stay": "是",
+    "note": "跑腿\n收集消息。"
   }
 ]

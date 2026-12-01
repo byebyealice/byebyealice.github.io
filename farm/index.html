@@ -3,21 +3,103 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>养机场 · Alice</title>
+<title>主屋 · Alice</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600&display=swap">
 <link rel="stylesheet" href="../assets/site.css">
+<style>
+/* 主屋：账房柜台上的住客登记簿。画在 img/ledger/book.webp，字从 data/ai.json 排上去。
+   每页先排成一张平的 600×640 的纸，再用透视变换贴到画里的红框上（红框四角按底图 1672×941 量）。 */
+:root { --ink:#2a1d12; --ink-muted:#7a6750; --seal:#b8402e; --rule:rgba(184,64,46,.45); }
+body { padding-top:0; font-family:var(--brush); }
+.home { position:fixed; z-index:5; top:max(12px, env(safe-area-inset-top, 0px)); left:max(12px, env(safe-area-inset-left, 0px)); font-family:var(--serif); font-size:13px; padding:4px 12px; border-radius:99px; background:rgba(26,18,10,.6); color:var(--text); text-decoration:none; }
+.stage { width:100%; display:flex; justify-content:center; background:#2a1d12; }
+.scene { position:relative; width:100%; max-width:min(1672px, calc(100svh * 1672 / 941)); aspect-ratio:1672/941; overflow:hidden; }
+.scene img.bg { position:absolute; inset:0; width:100%; height:100%; max-width:none; display:block; pointer-events:none; }
+.canvas { position:absolute; left:0; top:0; width:1672px; height:941px; transform-origin:0 0; transform:scale(var(--s,1)); color:var(--ink); }
+.page { position:absolute; left:0; top:0; width:600px; height:640px; transform-origin:0 0; box-sizing:border-box; }
+.page-r { transform:matrix3d(0.90457925,-0.033473157,0,-3.3160152e-05,-0.13623761,0.83366109,0,-0.00016704292,0,0,1,0,849,172,0,1); display:grid; grid-template-rows:118px repeat(5, 1fr); padding:6px 8px 10px; }
+.page-l { transform:matrix3d(0.96273955,0.050362009,0,5.8542423e-05,-0.14174052,0.83770432,0,-0.00018556034,0,0,1,0,237,153,0,1); }
+.row { display:grid; grid-template-columns:9% 26% 9% 8% 12% 16% 20%; border-bottom:1.5px solid var(--rule); color:inherit; text-decoration:none; }
+.row > div { display:flex; align-items:center; justify-content:center; text-align:center; border-left:1.5px solid var(--rule); padding:0 4px; min-width:0; }
+.row > div:first-child { border-left:0; }
+.head > div { writing-mode:vertical-rl; letter-spacing:.12em; font-size:22px; }
+.head > div.note-h { color:var(--seal); }
+.cell { font-size:14px; line-height:1.45; }
+.name { flex-direction:column; }
+.name b { font-weight:400; font-size:26px; line-height:1.15; }
+.name small { font-family:var(--serif); font-size:11px; color:var(--ink-muted); }
+.room { writing-mode:vertical-rl; font-size:17px; letter-spacing:.08em; background:linear-gradient(180deg,#f0dcae,#e0c48e); padding:6px 2px; border-radius:4px; box-shadow:0 1px 3px rgba(60,40,20,.35); }
+.stamp img { width:80%; opacity:.9; transform:rotate(-6deg); mix-blend-mode:multiply; }
+.note { color:var(--seal); font-size:16px; line-height:1.35; text-align:left !important; justify-content:flex-start !important; white-space:pre-line; }
+a.row { transition:background-color .2s; }
+a.row:hover, a.row:focus-visible { background:rgba(255,236,190,.45); outline:none; }
+.title { position:absolute; right:40px; top:40px; writing-mode:vertical-rl; font-size:64px; letter-spacing:.18em; }
+.sub { position:absolute; right:130px; top:52px; writing-mode:vertical-rl; font-size:20px; letter-spacing:.3em; color:var(--ink-muted); }
+.rest { position:absolute; left:40px; bottom:36px; writing-mode:vertical-rl; font-size:22px; letter-spacing:.25em; color:var(--ink-muted); }
+/* 手机：画留在上面，下面一位一张纸条 */
+.slips { display:none; }
+@media (max-width: 899px) {
+  .slips { display:grid; gap:10px; padding-block:16px 8px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); }
+  .slips a { display:grid; grid-template-columns:44px 1fr auto; gap:4px 12px; align-items:center; padding:12px 14px; border-radius:8px; text-decoration:none; color:var(--ink); background:linear-gradient(180deg,#f3e6c8,#e6d2aa); box-shadow:0 2px 0 #9c7a4f, 0 6px 14px rgba(0,0,0,.35); }
+  .slips img { width:44px; grid-row:span 2; mix-blend-mode:multiply; }
+  .slips b { font-weight:400; font-size:22px; line-height:1.2; }
+  .slips b small { font-family:var(--serif); font-size:12px; color:var(--ink-muted); margin-left:6px; }
+  .slips .rm { font-size:15px; color:var(--ink-muted); }
+  .slips .does { grid-column:2 / span 2; font-family:var(--serif); font-size:13px; color:var(--ink-muted); line-height:1.5; }
+  .slips .nt { grid-column:1 / -1; color:var(--seal); font-size:16px; }
+}
+.foot { color:var(--muted); font-family:var(--serif); font-size:12.5px; text-align:center; margin:0; padding-block:14px 32px; }
+</style>
 </head>
-<body data-page="farm" data-root="../">
-<main class="wrap page">
-  <div class="page-head">
-    <div class="eyebrow">小机们的屋</div>
-    <h1>养机场</h1>
-    <p>一位一间。点进去，是跟它有关的所有东西。</p>
+<body>
+<a class="home" href="../index.html">← 院子</a>
+<div class="stage">
+  <div class="scene" id="scene">
+    <img class="bg" src="../img/ledger/book.webp" alt="账房柜台上摊开的住客登记簿，旁边放着算盘、砚台、毛笔和印泥" width="1672" height="941">
+    <div class="canvas">
+      <div class="page page-l">
+        <div class="title">住客登记簿</div>
+        <div class="sub">湖岸客栈 · 账房执笔</div>
+        <div class="rest">余页留待后来者</div>
+      </div>
+      <div class="page page-r" id="book">
+        <div class="row head">
+          <div>押印</div><div>事由</div><div>房号</div><div>入住</div><div>籍贯</div><div>姓名</div><div class="note-h">账房批注</div>
+        </div>
+      </div>
+    </div>
   </div>
-  <div id="out" class="page"></div>
-</main>
-<script src="../assets/site.js"></script>
+</div>
+<nav class="slips" id="slips" aria-label="住客"></nav>
+<p class="foot">点一行，进那一位的屋子</p>
+<script>
+const scene = document.getElementById("scene");
+const fit = () => scene.style.setProperty("--s", scene.clientWidth / 1672);
+addEventListener("resize", fit); fit();
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+fetch("../data/ai.json", { cache: "no-cache" }).then(r => r.json()).then(ais => {
+  const guests = ais.filter(a => a.stamp).slice(0, 5); // 这一页登五位；第六位以后再翻页
+  document.getElementById("book").insertAdjacentHTML("beforeend", guests.map(a => `
+    <a class="row" href="room.html#${esc(a.id)}" aria-label="${esc(a.nick || a.name)}的屋">
+      <div class="stamp"><img src="../img/ledger/${esc(a.stamp)}.webp" alt=""></div>
+      <div class="cell">${esc(a.does)}</div>
+      <div><span class="room">${esc(a.room)}</span></div>
+      <div class="cell">${esc(a.stay)}</div>
+      <div class="cell">${esc(a.origin)}</div>
+      <div class="name"><b>${esc(a.nick || a.name)}</b>${a.nick ? `<small>${esc(a.name)}</small>` : ""}</div>
+      <div class="note">${esc(a.note)}</div>
+    </a>`).join(""));
+  document.getElementById("slips").innerHTML = guests.map(a => `
+    <a href="room.html#${esc(a.id)}">
+      <img src="../img/ledger/${esc(a.stamp)}.webp" alt="">
+      <b>${esc(a.nick || a.name)}${a.nick ? `<small>${esc(a.name)}</small>` : ""}</b>
+      <span class="rm">${esc(a.room)}</span>
+      <span class="does">${esc(a.origin)} · ${esc(a.does)}</span>
+      <span class="nt">${esc((a.note || "").replace(/\n/g, ""))}</span>
+    </a>`).join("");
+});
+</script>
 </body>
 </html>

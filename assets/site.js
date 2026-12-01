@@ -105,7 +105,7 @@ const RENDER = {
       }
       const mine = entries.filter(e => (e.who || []).includes(a.id)).sort(byDateDesc);
       $("out").innerHTML = `
-        <a class="back" href="#">← 回养机场</a>
+        <a class="back" href="index.html">← 回主屋 · 登记簿</a>
         <div class="paper ai-card" style="--c:${a.color}">
           ${a.alias ? `<div class="eyebrow">${esc(a.alias)}</div>` : ""}<h2>${esc(a.name)}的屋</h2>
           <div class="does">${esc(a.does)}</div>
