@@ -3,21 +3,85 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>会议室 · Alice</title>
+<title>前厅 · Alice</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600&display=swap">
 <link rel="stylesheet" href="../assets/site.css">
+<style>
+/* 前厅：围着地炉的一圈座垫。画在 img/meeting.webp，每只有脸的茶盏连着座垫盖一个看不见的按钮（按 1672×941 量）。
+   哪只茶盏归谁，看 data/ai.json 里的 stamp；素白那只是空位，留给以后的住客。 */
+body { padding-top: 0; }
+.home { position: fixed; z-index: 5; top: max(12px, env(safe-area-inset-top, 0px)); left: max(12px, env(safe-area-inset-left, 0px)); font-size: 13px; padding: 4px 12px; border-radius: 99px; background: rgba(26,18,10,.6); color: var(--text); text-decoration: none; }
+.stage { width: 100%; display: flex; justify-content: center; background: #2a1d12; }
+.scene { position: relative; width: 100%; max-width: min(1672px, calc(100svh * 1672 / 941)); aspect-ratio: 1672 / 941; }
+.scene img.bg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; display: block; pointer-events: none; user-select: none; -webkit-user-select: none; }
+.cup { position: absolute; display: block; border-radius: 40%; text-decoration: none; -webkit-tap-highlight-color: transparent; transition: background-color .25s ease, box-shadow .25s ease; }
+.cup:hover, .cup:focus-visible, .cup[aria-current] { background: radial-gradient(closest-side, rgba(255,226,160,.28), rgba(255,226,160,0)); outline: none; }
+.cup[aria-current] { box-shadow: inset 0 0 0 2px rgba(255,214,140,.55); }
+/* 停上去冒出一张小签：谁的位子 */
+.cup .tag { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, 4px); white-space: nowrap; font-family: var(--brush); font-size: clamp(13px, 1.3vw, 20px); line-height: 1.2; padding: 3px 12px; border-radius: 4px; background: linear-gradient(180deg, #f3e6c8, #e6d2aa); color: var(--paper-ink); box-shadow: 0 4px 12px rgba(0,0,0,.35); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+.cup .tag small { font-family: var(--serif); font-size: .62em; color: var(--paper-muted); margin-left: 6px; }
+.cup:hover .tag, .cup:focus-visible .tag { opacity: 1; transform: translate(-50%, -4px); }
+.cup.empty-seat { cursor: default; }
+.cup.empty-seat:hover { background: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* 手机：画下面一排茶盏小按钮 */
+.seats { display: none; }
+@media (max-width: 899px) {
+  .seats { display: flex; flex-wrap: wrap; gap: 8px; padding-block: 16px 0; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .seats a { display: flex; align-items: center; gap: 6px; padding: 6px 12px 6px 8px; border-radius: 99px; text-decoration: none; font-family: var(--brush); font-size: 18px; color: var(--paper-ink); background: linear-gradient(180deg, #f3e6c8, #e6d2aa); box-shadow: 0 2px 0 #9c7a4f; }
+  .seats a[aria-current] { box-shadow: 0 0 0 2px var(--red), 0 2px 0 #9c7a4f; }
+  .seats img { width: 26px; mix-blend-mode: multiply; }
+}
+.talk { display: grid; gap: 16px; padding-block: 28px 40px; }
+.talk h1 { margin: 0; font-family: var(--brush); font-weight: 400; font-size: 34px; color: var(--paper); }
+#which { margin: 0; color: var(--muted); }
+#which .all { margin-left: 10px; color: var(--text); font-size: 13px; }
+</style>
 </head>
-<body data-page="meeting" data-root="../">
-<main class="wrap page">
-  <div class="page-head">
-    <div class="eyebrow">东家挑出来的来往</div>
-    <h1>会议室</h1>
-    <p>好几位一起出现、东家觉得该放在一起的，放这儿。</p>
+<body data-page="meeting" data-root="../" data-bare>
+<a class="home" href="../index.html">← 院子</a>
+<div class="stage">
+  <div class="scene" id="scene">
+    <img class="bg" src="../img/meeting.webp" alt="前厅：木地板中间一口方形地炉，自在钩吊着铁壶在冒热气，四周六个座垫，每个座垫上一只茶盏；身后拉门敞开，外面是下雪的湖和山" width="1672" height="941">
+    <a class="cup" data-stamp="fox" style="left:26.61%;top:46.76%;width:15.25%;height:11.90%"></a>
+    <a class="cup" data-stamp="owl" style="left:58.61%;top:46.76%;width:15.85%;height:11.90%"></a>
+    <a class="cup" data-stamp="rabbit" style="left:7.18%;top:59.51%;width:21.23%;height:16.15%"></a>
+    <a class="cup" data-stamp="leopard" style="left:71.47%;top:59.51%;width:22.73%;height:16.15%"></a>
+    <a class="cup" data-stamp="cat" style="left:20.93%;top:82.68%;width:23.03%;height:17.32%"></a>
+    <span class="cup empty-seat" tabindex="0" style="left:55.92%;top:82.68%;width:24.52%;height:17.32%"><span class="tag">空位，留待后来者</span></span>
   </div>
-  <div id="out" class="page"></div>
+</div>
+<nav class="seats" id="seats" aria-label="炉边的位子"></nav>
+<main class="wrap talk" id="talk">
+  <h1>前厅 · 围炉</h1>
+  <p id="which">围炉边的全部来往</p>
+  <div id="out"></div>
 </main>
+<script>
+// 茶盏 → 住客：按 ai.json 的 stamp 对上，点了就跳到 #id，列表只留那一位在的来往
+fetch("../data/ai.json", { cache: "no-cache" }).then(r => r.json()).then(ais => {
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const byStamp = Object.fromEntries(ais.filter(a => a.stamp).map(a => [a.stamp, a]));
+  document.querySelectorAll(".cup[data-stamp]").forEach(el => {
+    const a = byStamp[el.dataset.stamp];
+    if (!a) { el.remove(); return; }
+    el.href = "#" + a.id;
+    el.dataset.guest = a.id;
+    el.innerHTML = `<span class="tag">${esc(a.nick || a.name)}${a.nick ? `<small>${esc(a.name)}</small>` : ""}</span><span class="sr">${esc(a.nick || a.name)}的位子</span>`;
+  });
+  document.getElementById("seats").innerHTML = ["fox", "cat", "owl", "rabbit", "leopard"].filter(s => byStamp[s]).map(s => {
+    const a = byStamp[s];
+    return `<a href="#${esc(a.id)}" data-guest="${esc(a.id)}"><img src="../img/ledger/${esc(s)}.webp" alt="">${esc(a.nick || a.name)}</a>`;
+  }).join("");
+  if (location.hash.slice(1) && location.hash !== "#all") document.querySelectorAll(`[data-guest="${CSS.escape(location.hash.slice(1))}"]`).forEach(el => el.setAttribute("aria-current", ""));
+});
+// 点了茶盏，往下滑到列表
+document.addEventListener("click", ev => {
+  if (ev.target.closest("a[data-guest]")) setTimeout(() => document.getElementById("talk").scrollIntoView({ behavior: "smooth" }), 60);
+});
+</script>
 <script src="../assets/site.js"></script>
 </body>
 </html>

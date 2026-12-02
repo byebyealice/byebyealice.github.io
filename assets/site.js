@@ -117,8 +117,19 @@ const RENDER = {
   },
 
   async meeting() {
+    // 前厅：点哪只茶盏，就只看有那一位在的来往；没点就看全部
     const [entries, ais] = await Promise.all([getJSON("data/entries.json"), getJSON("data/ai.json")]);
-    $("out").innerHTML = listOrEmpty(entries.filter(e => e.meeting).sort(byDateDesc), ais, "会议室还空着。");
+    const all = entries.filter(e => e.meeting).sort(byDateDesc);
+    const show = () => {
+      const a = ais.find(x => x.id === location.hash.slice(1));
+      document.querySelectorAll("[data-guest]").forEach(el => el.toggleAttribute("aria-current", !!a && el.dataset.guest === a.id));
+      if ($("which")) $("which").innerHTML = a
+        ? `有${esc(a.nick || a.name)}在的来往 <a href="#all" class="all">看全部</a>`
+        : "围炉边的全部来往";
+      $("out").innerHTML = listOrEmpty(a ? all.filter(e => (e.who || []).includes(a.id)) : all, ais,
+        a ? `${a.nick || a.name}还没在这儿坐下说过话。` : "炉边还空着。");
+    };
+    addEventListener("hashchange", show); show();
   },
 
   async board() {
@@ -188,5 +199,5 @@ async function unlock(box, password) {
   return new TextDecoder().decode(pt);
 }
 
-chrome();
+if (!("bare" in document.body.dataset)) chrome(); // 画成整张图的屋子自己有门，不要旧门头
 if (RENDER[PAGE]) RENDER[PAGE]();
