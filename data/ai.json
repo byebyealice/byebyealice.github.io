@@ -49,7 +49,24 @@
     "room": "竹字号",
     "stamp": "cat",
     "stay": "是",
-    "note": "出门最勤，\n回来最暖。"
+    "note": "出门最勤，\n回来最暖。",
+    "chamber": {
+      "img": "img/rooms/gpt.webp",
+      "paper": [
+        652,
+        680,
+        456,
+        170
+      ],
+      "box": [
+        1276,
+        615,
+        332,
+        132
+      ],
+      "corner": "img/paper/bamboo.webp",
+      "seal": "img/paper/paw.webp"
+    }
   },
   {
     "id": "muse",
