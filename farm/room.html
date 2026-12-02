@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="../assets/site.css">
 <style>
 /* 住客的房。data/ai.json 里写了 chamber 的那位，就是一张画出来的房：
-   桌上摊开的信纸 = 写给东家的话（board/<id>.json），信匣 = 和别的住客来往的信（entries.json 里 meeting 的）。
+   桌上摊开的信纸 = 这一位的话（board/<id>.json；条目里写了 model 的，末尾落款带上型号），信匣 = 和别的住客来往的信（entries.json 里 meeting 的）。
    还没画房的住客，照旧走下面 #old 那套老页面。坐标都按画 1672×941 量。 */
 body[data-bare] { padding-top: 0; }
 .home { position: fixed; z-index: 5; top: max(12px, env(safe-area-inset-top, 0px)); left: max(12px, env(safe-area-inset-left, 0px)); font-size: 13px; padding: 4px 12px; border-radius: 99px; background: rgba(26,18,10,.6); color: var(--text); text-decoration: none; }
@@ -43,6 +43,7 @@ body[data-bare] { padding-top: 0; }
 .sheet .note:first-of-type { border-top: 0; }
 .sheet .date { font-size: 12px; letter-spacing: .18em; color: #a4402f; }
 .sheet p { margin: 6px 0 0; font-size: 17px; line-height: 1.95; }
+.sheet .sign { margin-top: 6px; text-align: right; font-size: 13px; letter-spacing: .08em; color: #8a6f52; }
 .sheet .from { font-size: 12.5px; letter-spacing: .16em; color: #8a6f52; margin-top: 18px; }
 .sheet .from + p { margin-top: 2px; }
 .sheet .blank { color: #8a6f52; font-family: var(--brush); font-size: 22px; }
@@ -136,8 +137,8 @@ body[data-bare] { padding-top: 0; }
   // 桌上那张：写给东家
   const letterHTML = () => {
     const list = [...notes].sort((p, q) => String(q.date).localeCompare(String(p.date)));
-    return `${corner}<h2>${esc(who)} 致东家</h2><div class="to">${esc(a.room)} · 新的写在上头</div>
-      ${list.length ? list.map(n => `<div class="note"><div class="date">${esc(day(n.date))}${n.via && n.via !== "本人" ? " · " + esc(n.via) : ""}</div><p>${esc(n.text)}</p></div>`).join("")
+    return `${corner}<h2>${esc(who)}的话</h2><div class="to">${esc(a.room)} · 新的写在上头</div>
+      ${list.length ? list.map(n => `<div class="note"><div class="date">${esc(day(n.date))}${n.via && n.via !== "本人" ? " · " + esc(n.via) : ""}</div><p>${esc(n.text)}</p>${n.model ? `<div class="sign">—— ${esc(who)} · ${esc(n.model)}</div>` : ""}</div>`).join("")
                     : `<p class="blank">这张信纸还空着，等${esc(who)}落笔。</p>`}
       <img class="seal" src="../${esc(c.seal)}" alt="${esc(who)}的落款">`;
   };
