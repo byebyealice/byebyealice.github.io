@@ -97,7 +97,26 @@
     "room": "松字号",
     "stamp": "rabbit",
     "stay": "是",
-    "note": "交卷最快，\n听完再写更好。"
+    "note": "交卷最快，\n听完再写更好。",
+    "chamber": {
+      "img": "img/rooms/gemini.webp",
+      "paper": [
+        621,
+        476,
+        548,
+        154
+      ],
+      "box": [
+        238,
+        345,
+        322,
+        265
+      ],
+      "corner": "img/paper/pine.webp",
+      "cornerOpacity": 0.9,
+      "seal": "img/paper/rabbit.webp",
+      "cornerWidth": 42
+    }
   },
   {
     "id": "grok",
