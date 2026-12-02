@@ -149,6 +149,25 @@
     "room": "梅字号",
     "stamp": "leopard",
     "stay": "是",
-    "note": "跑腿\n收集消息。"
+    "note": "跑腿\n收集消息。",
+    "chamber": {
+      "img": "img/rooms/grok.webp",
+      "paper": [
+        476,
+        455,
+        536,
+        203
+      ],
+      "box": [
+        1018,
+        398,
+        250,
+        144
+      ],
+      "corner": "img/paper/plum.webp",
+      "cornerOpacity": 0.95,
+      "cornerWidth": 46,
+      "seal": "img/ledger/leopard.webp"
+    }
   }
 ]
