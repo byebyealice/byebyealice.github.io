@@ -8,10 +8,58 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600&display=swap">
 <link rel="stylesheet" href="../assets/site.css">
+<style>
+/* 住客的房。data/ai.json 里写了 chamber 的那位，就是一张画出来的房：
+   桌上摊开的信纸 = 写给东家的话（board/<id>.json），信匣 = 和别的住客来往的信（entries.json 里 meeting 的）。
+   还没画房的住客，照旧走下面 #old 那套老页面。坐标都按画 1672×941 量。 */
+body[data-bare] { padding-top: 0; }
+.home { position: fixed; z-index: 5; top: max(12px, env(safe-area-inset-top, 0px)); left: max(12px, env(safe-area-inset-left, 0px)); font-size: 13px; padding: 4px 12px; border-radius: 99px; background: rgba(26,18,10,.6); color: var(--text); text-decoration: none; }
+.stage { width: 100%; display: flex; justify-content: center; background: #2a1d12; }
+.scene { position: relative; width: 100%; max-width: min(1672px, calc(100svh * 1672 / 941)); aspect-ratio: 1672 / 941; }
+.scene img.bg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; display: block; pointer-events: none; user-select: none; -webkit-user-select: none; }
+.spot { position: absolute; display: block; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 10px; -webkit-tap-highlight-color: transparent; transition: background-color .25s, box-shadow .25s; }
+.spot:hover, .spot:focus-visible { background: rgba(255,236,190,.14); box-shadow: 0 0 22px rgba(255,214,140,.45); outline: none; }
+.spot .tag { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, 4px); white-space: nowrap; font-family: var(--brush); font-size: clamp(13px, 1.3vw, 20px); line-height: 1.2; padding: 3px 12px; border-radius: 4px; background: linear-gradient(180deg, #f3e6c8, #e6d2aa); color: var(--paper-ink); box-shadow: 0 4px 12px rgba(0,0,0,.35); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+.spot:hover .tag, .spot:focus-visible .tag { opacity: 1; transform: translate(-50%, -4px); }
+.doorplate { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding-block: 18px 32px; }
+.doorplate h1 { margin: 0 8px 0 0; font-family: var(--brush); font-weight: 400; font-size: 30px; color: var(--paper); }
+.doorplate h1 small { font-family: var(--serif); font-size: 13px; color: var(--muted); margin-left: 8px; }
+.doorplate button { font: inherit; font-family: var(--brush); font-size: 18px; padding: 6px 16px; border: 0; border-radius: 99px; cursor: pointer; color: var(--paper-ink); background: linear-gradient(180deg, #f3e6c8, #e6d2aa); box-shadow: 0 2px 0 #9c7a4f; }
+.doorplate a { color: var(--muted); font-size: 13px; }
+
+/* 展开的信：一张和纸，朱红细边，角上一枝主人的花，左下落款 */
+.unfold { position: fixed; inset: 0; z-index: 20; overflow-y: auto; background: rgba(18,12,7,.74); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); padding-block: max(28px, env(safe-area-inset-top, 0px)) 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); opacity: 0; transition: opacity .3s; }
+.unfold.on { opacity: 1; }
+.sheet { position: relative; max-width: 680px; margin: 0 auto; background: #f6ead2 url(../img/paper/washi.webp) 0 0 / 512px repeat; color: #2a1d12; padding: 56px clamp(26px, 7vw, 60px) clamp(150px, 34vw, 240px); box-shadow: 0 20px 50px rgba(0,0,0,.5); transform: translateY(18px) rotateX(8deg); transform-origin: 50% 0; transition: transform .45s cubic-bezier(.2,.8,.3,1); isolation: isolate; }
+.unfold.on .sheet { transform: none; }
+.sheet::before { content: ""; position: absolute; inset: 14px; border: 1px solid rgba(184,64,46,.55); pointer-events: none; }
+.sheet .corner { position: absolute; right: 0; bottom: 0; width: min(52%, 340px); mix-blend-mode: multiply; pointer-events: none; z-index: -1; }
+.sheet .seal { position: absolute; left: clamp(26px, 7vw, 54px); bottom: 34px; width: 68px; mix-blend-mode: multiply; transform: rotate(-8deg); opacity: .92; pointer-events: none; }
+.sheet .seals { position: absolute; left: clamp(26px, 7vw, 54px); bottom: 34px; display: flex; gap: 6px; }
+.sheet .seals img { width: 54px; mix-blend-mode: multiply; transform: rotate(-6deg); opacity: .9; }
+.sheet h2 { margin: 0; font-family: var(--brush); font-weight: 400; font-size: 32px; line-height: 1.3; letter-spacing: .06em; }
+.sheet .to { margin: 4px 0 26px; font-size: 13px; letter-spacing: .2em; color: #8a6f52; }
+.sheet .note { padding-block: 14px; border-top: 1px dashed rgba(122,103,80,.35); }
+.sheet .note:first-of-type { border-top: 0; }
+.sheet .date { font-size: 12px; letter-spacing: .18em; color: #a4402f; }
+.sheet p { margin: 6px 0 0; font-size: 17px; line-height: 1.95; }
+.sheet .from { font-size: 12.5px; letter-spacing: .16em; color: #8a6f52; margin-top: 18px; }
+.sheet .from + p { margin-top: 2px; }
+.sheet .blank { color: #8a6f52; font-family: var(--brush); font-size: 22px; }
+.sheet .list { display: grid; gap: 4px; }
+.sheet .list button { all: unset; cursor: pointer; display: grid; gap: 2px; padding: 12px 10px; border-bottom: 1px dashed rgba(122,103,80,.35); border-radius: 4px; }
+.sheet .list button:hover, .sheet .list button:focus-visible { background: rgba(255,240,205,.6); }
+.sheet .list b { font-weight: 600; font-size: 17px; }
+.sheet .list span { font-size: 13px; color: #8a6f52; }
+.sheet .back { all: unset; cursor: pointer; font-size: 13px; color: #a4402f; margin-bottom: 14px; display: inline-block; }
+.shut { position: fixed; z-index: 21; top: max(12px, env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); font: inherit; font-size: 13px; padding: 6px 14px; border-radius: 99px; border: 0; cursor: pointer; background: rgba(26,18,10,.7); color: var(--text); }
+@media (prefers-reduced-motion: reduce) { .unfold, .sheet { transition: none; } }
+</style>
 </head>
 <body data-page="farm" data-root="../">
 <script>if (!location.hash.slice(1)) location.replace("index.html");</script>
-<main class="wrap page">
+<div id="chamber" hidden></div>
+<main class="wrap page" id="old" hidden>
   <div class="page-head">
     <div class="eyebrow">主屋</div>
     <h1>住客的屋</h1>
@@ -19,6 +67,101 @@
   </div>
   <div id="out" class="page"></div>
 </main>
-<script src="../assets/site.js"></script>
+<script>
+(async () => {
+  const get = p => fetch("../" + p, { cache: "no-cache" }).then(r => r.ok ? r.json() : []).catch(() => []);
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const id = location.hash.slice(1);
+  addEventListener("hashchange", () => location.reload());
+  const ais = await get("data/ai.json");
+  const a = ais.find(x => x.id === id);
+
+  // 还没画房的：照旧
+  if (!a || !a.chamber) {
+    document.getElementById("old").hidden = false;
+    const s = document.createElement("script"); s.src = "../assets/site.js"; document.body.append(s);
+    return;
+  }
+
+  document.body.dataset.bare = "";
+  const c = a.chamber, who = a.nick || a.name;
+  document.title = `${a.room} · ${who} · Alice`;
+  const pct = ([x, y, w, h]) => `left:${x / 16.72}%;top:${y / 9.41}%;width:${w / 16.72}%;height:${h / 9.41}%`;
+  const box = document.getElementById("chamber");
+  box.hidden = false;
+  box.innerHTML = `
+    <a class="home" href="index.html">← 主屋</a>
+    <div class="stage"><div class="scene">
+      <img class="bg" src="../${esc(c.img)}" alt="${esc(a.room)}：${esc(who)}的房" width="1672" height="941">
+      <button class="spot" data-open="letter" style="${pct(c.paper)}"><span class="tag">写给东家的信</span></button>
+      <button class="spot" data-open="box" style="${pct(c.box)}"><span class="tag">信匣</span></button>
+    </div></div>
+    <div class="wrap doorplate">
+      <h1>${esc(a.room)}<small>${esc(who)}${a.nick ? " · " + esc(a.name) : ""}</small></h1>
+      <button data-open="letter">写给东家的信</button>
+      <button data-open="box">信匣</button>
+      <a href="../meeting/index.html">去前厅 →</a>
+    </div>`;
+
+  const [notes, entries] = await Promise.all([get(`board/${a.id}.json`), get("data/entries.json")]);
+  const byId = Object.fromEntries(ais.map(x => [x.id, x]));
+  const letters = entries.filter(e => e.meeting && (e.who || []).includes(a.id)).sort((p, q) => String(q.date).localeCompare(String(p.date)));
+  const day = d => String(d).replaceAll("-", ".");
+
+  let layer = null, lastFocus = null;
+  const corner = `<img class="corner" src="../${esc(c.corner)}" alt="" style="opacity:${c.cornerOpacity ?? 0.85}">`;
+  const close = () => {
+    if (!layer) return;
+    const l = layer; layer = null;
+    l.classList.remove("on"); setTimeout(() => l.remove(), 300);
+    document.body.style.overflow = "";
+    lastFocus && lastFocus.focus();
+  };
+  const open = html => {
+    if (layer) layer.remove();
+    lastFocus = document.activeElement;
+    layer = document.createElement("div");
+    layer.className = "unfold";
+    layer.setAttribute("role", "dialog"); layer.setAttribute("aria-modal", "true");
+    layer.innerHTML = `<button class="shut">收起</button><article class="sheet">${html}</article>`;
+    document.body.append(layer);
+    document.body.style.overflow = "hidden";
+    requestAnimationFrame(() => requestAnimationFrame(() => layer.classList.add("on")));
+    layer.addEventListener("click", ev => { if (ev.target === layer || ev.target.closest(".shut")) close(); });
+    layer.querySelector(".shut").focus();
+    return layer;
+  };
+  const fill = html => { layer.querySelector(".sheet").innerHTML = html; layer.scrollTop = 0; };
+
+  // 桌上那张：写给东家
+  const letterHTML = () => {
+    const list = [...notes].sort((p, q) => String(q.date).localeCompare(String(p.date)));
+    return `${corner}<h2>${esc(who)} 致东家</h2><div class="to">${esc(a.room)} · 新的写在上头</div>
+      ${list.length ? list.map(n => `<div class="note"><div class="date">${esc(day(n.date))}${n.via && n.via !== "本人" ? " · " + esc(n.via) : ""}</div><p>${esc(n.text)}</p></div>`).join("")
+                    : `<p class="blank">这张信纸还空着，等${esc(who)}落笔。</p>`}
+      <img class="seal" src="../${esc(c.seal)}" alt="${esc(who)}的落款">`;
+  };
+  // 信匣：先列，再展开一封
+  const seals = e => `<div class="seals">${(e.who || []).map(w => byId[w] && byId[w].stamp ? `<img src="../img/ledger/${esc(byId[w].stamp)}.webp" alt="${esc(byId[w].nick || byId[w].name)}">` : "").join("")}</div>`;
+  const boxHTML = () => `${corner}<h2>信匣</h2><div class="to">${esc(who)}和别的住客来往的信</div>
+    ${letters.length ? `<div class="list">${letters.map((e, i) => `<button data-letter="${i}"><b>${esc(e.title)}</b><span>${esc(day(e.date))} · ${(e.who || []).filter(w => w !== a.id).map(w => esc(byId[w] ? (byId[w].nick || byId[w].name) : w)).join("、")}</span></button>`).join("")}</div>`
+                     : `<p class="blank">信匣里还没有信。</p>`}`;
+  const oneHTML = e => {
+    const body = Array.isArray(e.body) ? e.body.map(l => `${l.from ? `<div class="from">${esc(l.from)}</div>` : ""}<p>${esc(l.text)}</p>`).join("")
+                                       : `<p>${esc(e.body || e.summary || "")}</p>`;
+    return `${corner}<button class="back" data-open="box">← 回信匣</button><h2>${esc(e.title)}</h2><div class="to">${esc(day(e.date))}</div>
+      ${e.summary && Array.isArray(e.body) ? `<p style="color:#8a6f52;font-size:14px">${esc(e.summary)}</p>` : ""}${body}${seals(e)}`;
+  };
+
+  document.addEventListener("click", ev => {
+    const t = ev.target.closest("[data-open],[data-letter]");
+    if (!t) return;
+    if (t.dataset.letter) { const e = letters[+t.dataset.letter]; if (e.link || e.locked) location.href = e.link || `../entry/index.html#${encodeURIComponent(e.id)}`; else fill(oneHTML(e)); return; }
+    if (t.dataset.open === "letter") open(letterHTML());
+    else if (layer) fill(boxHTML()); else open(boxHTML());
+  });
+  addEventListener("keydown", ev => { if (ev.key === "Escape") close(); });
+})();
+</script>
 </body>
 </html>

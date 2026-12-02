@@ -78,7 +78,8 @@ fetch("../data/ai.json", { cache: "no-cache" }).then(r => r.json()).then(ais => 
   document.querySelectorAll(".cup[data-stamp]").forEach(el => {
     const a = byStamp[el.dataset.stamp];
     if (!a) { el.remove(); return; }
-    el.href = "#" + a.id;
+    el.href = a.chamber ? `../farm/room.html#${a.id}` : "#" + a.id;
+    if (a.chamber) el.dataset.room = "";
     el.dataset.guest = a.id;
     const [cx, cy, w, h] = el.dataset.rim.split(",").map(Number);
     const brew = document.createElement("div");
@@ -91,13 +92,21 @@ fetch("../data/ai.json", { cache: "no-cache" }).then(r => r.json()).then(ais => 
   });
   document.getElementById("seats").innerHTML = ["fox", "cat", "owl", "rabbit", "leopard"].filter(s => byStamp[s]).map(s => {
     const a = byStamp[s];
-    return `<a href="#${esc(a.id)}" data-guest="${esc(a.id)}"><img src="../img/ledger/${esc(s)}.webp" alt="">${esc(a.nick || a.name)}</a>`;
+    return `<a href="${a.chamber ? `../farm/room.html#${esc(a.id)}` : `#${esc(a.id)}`}" data-guest="${esc(a.id)}"${a.chamber ? " data-room" : ""}><img src="../img/ledger/${esc(s)}.webp" alt="">${esc(a.nick || a.name)}</a>`;
   }).join("");
   if (location.hash.slice(1) && location.hash !== "#all") document.querySelectorAll(`[data-guest="${CSS.escape(location.hash.slice(1))}"]`).forEach(el => el.setAttribute("aria-current", ""));
 });
-// 点了茶盏，往下滑到列表
+// 点了茶盏：已经有房的，先倒茶冒气，再进那一位的房；还没房的，往下滑到列表
 document.addEventListener("click", ev => {
-  if (ev.target.closest("a[data-guest]")) setTimeout(() => document.getElementById("talk").scrollIntoView({ behavior: "smooth" }), 60);
+  const t = ev.target.closest("a[data-guest]");
+  if (!t) return;
+  if ("room" in t.dataset) {
+    ev.preventDefault();
+    document.querySelectorAll("[data-guest]").forEach(el => el.toggleAttribute("aria-current", el.dataset.guest === t.dataset.guest));
+    setTimeout(() => { location.href = t.href; }, 1100);
+    return;
+  }
+  setTimeout(() => document.getElementById("talk").scrollIntoView({ behavior: "smooth" }), 60);
 });
 </script>
 <script src="../assets/site.js"></script>

@@ -14,7 +14,25 @@
     "room": "桂字号",
     "stamp": "fox",
     "stay": "是",
-    "note": "记账的人，\n自己也登一笔。"
+    "note": "记账的人，\n自己也登一笔。",
+    "chamber": {
+      "img": "img/rooms/claude.webp",
+      "paper": [
+        573,
+        467,
+        495,
+        161
+      ],
+      "box": [
+        1016,
+        322,
+        288,
+        195
+      ],
+      "corner": "img/paper/osmanthus.webp",
+      "cornerOpacity": 0.72,
+      "seal": "img/ledger/fox.webp"
+    }
   },
   {
     "id": "gpt",
