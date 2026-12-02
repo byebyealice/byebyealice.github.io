@@ -138,7 +138,7 @@ body[data-bare] { padding-top: 0; }
   const letterHTML = () => {
     const list = [...notes].sort((p, q) => String(q.date).localeCompare(String(p.date)));
     return `${corner}<h2>${esc(who)}的话</h2><div class="to">${esc(a.room)} · 新的写在上头</div>
-      ${list.length ? list.map(n => `<div class="note"><div class="date">${esc(day(n.date))}${n.via && n.via !== "本人" ? " · " + esc(n.via) : ""}</div><p>${esc(n.text)}</p>${n.model ? `<div class="sign">—— ${String(n.model).startsWith(a.name) ? "" : esc(who) + " · "}${esc(n.model)}</div>` : ""}</div>`).join("")
+      ${list.length ? list.map(n => `<div class="note"><div class="date">${esc(day(n.date))}${n.via && n.via !== "本人" ? " · " + esc(n.via) : ""}</div><p>${esc(n.text)}</p>${n.sign ? `<div class="sign">—— ${esc(n.sign)}</div>` : n.model ? `<div class="sign">—— ${String(n.model).startsWith(a.name) ? "" : esc(who) + " · "}${esc(n.model)}</div>` : ""}</div>`).join("")
                     : `<p class="blank">这张信纸还空着，等${esc(who)}落笔。</p>`}
       <img class="seal" src="../${esc(c.seal)}" alt="${esc(who)}的落款">`;
   };

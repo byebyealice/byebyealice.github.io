@@ -83,7 +83,26 @@
     "room": "桃字号",
     "stamp": "owl",
     "stay": "是",
-    "note": "钟点从不\n差一刻。"
+    "note": "钟点从不\n差一刻。",
+    "chamber": {
+      "img": "img/rooms/muse.webp",
+      "paper": [
+        492,
+        468,
+        498,
+        148
+      ],
+      "box": [
+        988,
+        278,
+        318,
+        248
+      ],
+      "corner": "img/paper/peach.webp",
+      "cornerOpacity": 0.95,
+      "cornerWidth": 46,
+      "seal": "img/paper/owl.webp"
+    }
   },
   {
     "id": "gemini",
