@@ -8,15 +8,26 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600&display=swap">
 <link rel="stylesheet" href="../assets/site.css">
-<link rel="stylesheet" href="../assets/collection-ui.css">
 <style>
-/* 博物架：一样物件管一类收藏（画在 img/collection/shelf.webp，按 1672×941 量）。
+/* 博物架：一样物件管一类收藏。画是从东家的屋里截出来的博物架那一块（img/collection/shelf-day / shelf-night，1672×752，两张对齐），
+   按东京时间自动换白天夜里（assets/daynight.js）。坐标按 1672×752 量。
    收藏都记在 data/collection.json，每件写 cat（哪一类）、title，再按需要写 img / text / link / date / note。
-   平时画上不显示任何字，鼠标移到物件上才透一团暖光、冒出分类名；手机上画下面另排一行按钮。 */
-body { padding-top: 0; }
+   平时画上不显示任何字，鼠标移到物件上才透一团暖光、冒出分类名；画最下面（椅子地毯那一截）压一条托盘，七张小纸签。 */
+body { padding-top: 0; background: #2a1d12; }
 .home { position: fixed; z-index: 5; top: max(12px, env(safe-area-inset-top, 0px)); left: max(12px, env(safe-area-inset-left, 0px)); font-size: 13px; padding: 4px 12px; border-radius: 99px; background: rgba(26,18,10,.6); color: var(--text); text-decoration: none; }
-.stage { width: 100%; display: flex; justify-content: center; background: #2a1d12; }
-.scene { position: relative; width: 100%; max-width: min(1672px, calc(100svh * 1672 / 941)); aspect-ratio: 1672 / 941; }
+.stage { width: 100%; min-height: 100svh; display: flex; align-items: center; justify-content: center; }
+.scene { position: relative; width: 100%; max-width: min(1672px, calc(100svh * 1672 / 752)); aspect-ratio: 1672 / 752; }
+.scene img.night { opacity: 0; transition: opacity 4s ease; }
+.scene.night img.night { opacity: 1; }
+.scene.no-fade img.night { transition: none; }
+/* 托盘：压在画最下面那一截，横排七张小纸签 */
+.tray { z-index: 2; position: absolute; left: 50%; bottom: 2.5%; transform: translateX(-50%); width: min(96%, 1180px); display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(4px, .9vw, 12px); padding: clamp(5px, .8vw, 10px); box-sizing: border-box;
+  background: rgba(246, 238, 221, .72); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(60,90,130,.28), 0 6px 18px rgba(40,25,10,.25); }
+.tray button { all: unset; box-sizing: border-box; cursor: pointer; min-width: 0; display: flex; align-items: center; justify-content: center; gap: .3em; padding: .25em .3em; border-radius: 4px; font-family: var(--brush); font-size: clamp(12px, 1.35vw, 21px); line-height: 1.1; color: #3a2a1a; white-space: nowrap; background: #fbf6ea url(../img/paper/washi.webp) 0 0 / 256px; box-shadow: inset 0 0 0 1px rgba(60,90,130,.3); transition: transform .2s, box-shadow .2s; -webkit-tap-highlight-color: transparent; }
+.tray button:hover, .tray button:focus-visible { transform: translateY(-2px); box-shadow: inset 0 0 0 1px rgba(184,64,46,.55), 0 3px 8px rgba(40,25,10,.25); }
+.tray img { width: clamp(20px, 2.6vw, 40px); height: auto; flex: none; }
+@media (max-width: 760px) { .tray span { display: none; } .tray button { padding: 2px; } .tray img { width: 100%; max-width: 34px; } }
+.backlink { position: fixed; z-index: 5; bottom: max(12px, env(safe-area-inset-bottom, 0px)); left: max(12px, env(safe-area-inset-left, 0px)); }
 .scene img.bg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; display: block; pointer-events: none; user-select: none; -webkit-user-select: none; }
 .spot { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 14px; -webkit-tap-highlight-color: transparent; transition: background-color .3s, box-shadow .3s; }
 .spot:hover, .spot:focus-visible { background: radial-gradient(closest-side, rgba(255,226,160,.30), rgba(255,226,160,0)); box-shadow: 0 0 30px rgba(255,214,140,.25); outline: none; }
@@ -63,34 +74,30 @@ body { padding-top: 0; }
 <a class="home" href="index.html">← 东家的屋</a>
 <div class="stage">
   <div class="scene" id="scene">
-    <img class="bg" src="../img/collection/shelf.webp" alt="博物架：一整面木架子，摆着古籍、装着发光晶石的玻璃瓶、天体仪、明信片信匣；桌上摊着画卷，正中一盏走马灯，右边一面多格抽屉柜" width="1672" height="941">
+    <img class="bg day" src="../img/collection/shelf-day.webp" alt="博物架：浅色原木的书架，摆着古籍、蝴蝶画框、装着发光晶石的玻璃瓶；桌上有天体仪、摊开的画册和一盏走马灯，右边一面多格药柜" width="1672" height="752">
+    <img class="bg night" src="../img/collection/shelf-night.webp" alt="" width="1672" height="752">
+    <div class="tray" id="doorplate"></div>
   </div>
 </div>
-<div class="board-wrap"><div class="board">
-  <div class="board-head"><h1>博物架</h1></div>
-  <div class="board-sub">东家的收藏册</div>
-  <div class="board-tags" id="doorplate"></div>
-  <a class="board-back" href="index.html">← 回东家的屋</a>
-</div></div>
 <script>
 (async () => {
   // 七样物件，各管一类（坐标按画 1672×941：左、上、宽、高）
   const CATS = [
-    { id: "words",    name: "古籍",       label: "文字 · 文章 · 指令", box: [298, 66, 196, 136], icon: "books" },
-    { id: "sparks",   name: "晶石瓶",     label: "灵感碎片",           box: [708, 52, 200, 148], icon: "crystals" },
-    { id: "sites",    name: "天体仪",     label: "有趣的网站与工具",   box: [1196, 58, 152, 166], icon: "armillary" },
-    { id: "pictures", name: "明信片匣",   label: "图片 · 摄影 · 绘画", box: [1256, 260, 168, 120], icon: "postcards" },
-    { id: "mine",     name: "画卷",       label: "东家自己的创作",     box: [536, 666, 348, 102], icon: "scroll", low: true },
-    { id: "curios",   name: "抽屉柜",     label: "其他珍藏",           box: [1446, 328, 222, 510], icon: "drawers", edge: true },
-    { id: "lantern",  name: "走马灯",     label: "随手抽一件",         box: [878, 302, 250, 392], icon: "lantern" },
+    { id: "words",    name: "古籍",     label: "文字 · 文章 · 指令", box: [118, 40, 120, 128], icon: "books" },
+    { id: "pictures", name: "蝴蝶画框", label: "图片 · 摄影 · 绘画", box: [244, 24, 92, 82],   icon: "postcards" },
+    { id: "sparks",   name: "晶石瓶",   label: "灵感碎片",           box: [418, 40, 122, 112], icon: "crystals" },
+    { id: "sites",    name: "天体仪",   label: "有趣的网站与工具",   box: [178, 368, 176, 138], icon: "armillary" },
+    { id: "mine",     name: "画册",     label: "东家自己的创作",     box: [286, 508, 268, 92],  icon: "scroll" },
+    { id: "lantern",  name: "走马灯",   label: "随手抽一件",         box: [636, 188, 222, 376], icon: "lantern" },
+    { id: "curios",   name: "药柜",     label: "其他珍藏",           box: [1386, 196, 204, 380], icon: "drawers", edge: true },
   ];
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  const pct = ([x, y, w, h]) => `left:${x / 16.72}%;top:${y / 9.41}%;width:${w / 16.72}%;height:${h / 9.41}%`;
+  const pct = ([x, y, w, h]) => `left:${x / 16.72}%;top:${y / 7.52}%;width:${w / 16.72}%;height:${h / 7.52}%`;
   const scene = document.getElementById("scene");
   scene.insertAdjacentHTML("beforeend", CATS.map(c =>
     `<button class="spot${c.low ? " low" : ""}${c.edge ? " edge" : ""}${c.id === "lantern" ? " spin" : ""}" data-cat="${c.id}" style="${pct(c.box)}" aria-label="${esc(c.name)}：${esc(c.label)}"><span class="tag">${esc(c.label)}</span></button>`).join(""));
   document.getElementById("doorplate").insertAdjacentHTML("beforeend",
-    CATS.map(c => `<button data-cat="${c.id}"><img src="../img/collection/ui/${c.icon}.webp" alt=""><span>${esc(c.name)}</span></button>`).join(""));
+    CATS.map(c => `<button data-cat="${c.id}" title="${esc(c.label)}"><img src="../img/collection/ui/${c.icon}.webp" alt="${esc(c.name)}"><span>${esc(c.name)}</span></button>`).join(""));
 
   const items = await fetch("../data/collection.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : []).catch(() => []);
   const day = d => String(d || "").replaceAll("-", ".");
