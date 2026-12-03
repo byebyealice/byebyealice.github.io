@@ -86,12 +86,12 @@ body { padding-top: 0; background: #2a1d12; }
   // 七样物件，各管一类（坐标按画 1672×941：左、上、宽、高）
   const CATS = [
     { id: "words",    name: "古籍",     label: "文字 · 文章 · 指令", box: [118, 40, 120, 128], icon: "books" },
-    { id: "pictures", name: "蝴蝶画框", label: "图片 · 摄影 · 绘画", box: [244, 24, 92, 82],   icon: "postcards" },
+    { id: "pictures", name: "明信片匣", label: "图片 · 摄影 · 绘画", box: [244, 24, 92, 82],   icon: "postcards" },
     { id: "sparks",   name: "晶石瓶",   label: "灵感碎片",           box: [418, 40, 122, 112], icon: "crystals" },
     { id: "sites",    name: "天体仪",   label: "有趣的网站与工具",   box: [178, 368, 176, 138], icon: "armillary" },
-    { id: "mine",     name: "画册",     label: "东家自己的创作",     box: [286, 508, 268, 92],  icon: "scroll" },
+    { id: "mine",     name: "画卷",     label: "东家自己的创作",     box: [286, 508, 268, 92],  icon: "scroll" },
     { id: "lantern",  name: "走马灯",   label: "随手抽一件",         box: [636, 188, 222, 376], icon: "lantern" },
-    { id: "curios",   name: "药柜",     label: "其他珍藏",           box: [1386, 196, 204, 380], icon: "drawers", edge: true },
+    { id: "curios",   name: "抽屉",     label: "其他珍藏",           box: [1386, 196, 204, 380], icon: "drawers", edge: true },
   ];
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const pct = ([x, y, w, h]) => `left:${x / 16.72}%;top:${y / 7.52}%;width:${w / 16.72}%;height:${h / 7.52}%`;
