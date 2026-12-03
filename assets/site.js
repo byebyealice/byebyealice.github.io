@@ -4,8 +4,8 @@
 const ROOT = document.body.dataset.root || "./";
 const PAGE = document.body.dataset.page || "";
 const ROOMS = [
-  ["study", "书房"], ["gallery", "画廊"], ["collection", "收藏阁"],
-  ["farm", "养机场"], ["meeting", "会议室"], ["board", "留言板"]
+  ["farm", "主屋"], ["meeting", "前厅"], ["collection", "收藏阁"],
+  ["board", "小灶"], ["study", "花圃"]
 ];
 const BOARD_IDS = ["claude", "gpt", "muse", "grok", "gemini"];
 
@@ -23,7 +23,7 @@ function chrome() {
   const header = document.createElement("header");
   header.className = "inside";
   header.innerHTML = `<div class="wrap">
-    <a class="back" href="${ROOT}index.html">← 回到门口</a>
+    <a class="back" href="${ROOT}index.html">← 院子</a>
     <nav class="tags" aria-label="房间">${ROOMS.map(([k, n]) =>
       `<a href="${ROOT}${k}/index.html" ${k === PAGE ? 'aria-current="page"' : ""}>${n}</a>`).join("")}</nav>
   </div>`;
