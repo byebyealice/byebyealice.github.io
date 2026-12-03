@@ -1,0 +1,20 @@
+/* 东家的收藏阁 · 画下面那一块：先生画的素材包（img/collection/ui/）。
+   木底板用九宫格拉伸，四角的花不变形；标题框、纸签都是图，字由网页叠上去。 */
+.board-wrap { background: #1c1108; padding-block: 18px 30px; padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); }
+.board { max-width: 1040px; margin: 0 auto; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 6px;
+  border: solid transparent; border-width: clamp(44px, 9vw, 96px); border-image: url(../img/collection/ui/panel.webp) 150 fill / clamp(44px, 9vw, 96px) stretch;
+  padding: 0; margin-block: 0; }
+.board-head { position: relative; width: min(420px, 86%); aspect-ratio: 666 / 325; margin-top: calc(-1 * clamp(18px, 4vw, 44px)); background: url(../img/collection/ui/heading.webp) center / 100% 100% no-repeat; }
+.board-head h1 { position: absolute; left: 14%; right: 14%; top: 13%; height: 46%; margin: 0; display: grid; place-items: center; font-family: var(--brush); font-weight: 400; font-size: clamp(24px, 5.4vw, 48px); letter-spacing: .3em; text-indent: .3em; color: #f1cf86; text-shadow: 0 1px 0 #3a1408, 0 0 10px rgba(255,200,120,.25); white-space: nowrap; }
+.board-head h1.long { font-size: clamp(18px, 3.6vw, 34px); letter-spacing: .12em; text-indent: .12em; }
+.board-sub { display: flex; align-items: center; gap: 10px; margin: calc(-1 * clamp(26px, 6vw, 62px)) 0 14px; font-family: var(--brush); font-size: clamp(15px, 2.4vw, 22px); letter-spacing: .2em; color: #e2bd7a; }
+.board-sub::before, .board-sub::after { content: ""; width: clamp(30px, 8vw, 90px); height: 1px; background: linear-gradient(90deg, transparent, #c9a25c); }
+.board-sub::after { transform: scaleX(-1); }
+.board-tags { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 2.4vw, 26px) clamp(10px, 2.4vw, 26px); }
+@media (max-width: 640px) { .board-tags { grid-template-columns: repeat(2, minmax(0, 1fr)); } .board-tags span { font-size: 16px; letter-spacing: .02em; } }
+.board-tags > button, .board-tags > a { all: unset; box-sizing: border-box; cursor: pointer; position: relative; aspect-ratio: 650 / 285; display: grid; grid-template-columns: 42% 1fr; align-items: center; padding: 9% 7% 3% 5%;
+  background: url(../img/collection/ui/tag.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 4px 6px rgba(0,0,0,.45)); transition: transform .2s; -webkit-tap-highlight-color: transparent; }
+.board-tags img { width: 100%; height: auto; max-height: 100%; object-fit: contain; pointer-events: none; }
+.board-tags span { white-space: nowrap; font-family: var(--brush); font-size: clamp(16px, 2.7vw, 30px); line-height: 1.1; letter-spacing: .12em; text-align: center; color: #3a2414; }
+.board-tags > :hover, .board-tags > :focus-visible { transform: translateY(-3px); }
+.board-back { justify-self: start; margin-top: 18px; font-family: var(--brush); font-size: clamp(15px, 2.2vw, 22px); color: #e2bd7a; text-decoration: none; border-bottom: 1px solid rgba(226,189,122,.5); }

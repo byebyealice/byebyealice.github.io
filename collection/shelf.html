@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>博物架 · 东家的收藏阁 · Alice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/collection-ui.css">
+<style>
+/* 博物架：一样物件管一类收藏（画在 img/collection/shelf.webp，按 1672×941 量）。
+   收藏都记在 data/collection.json，每件写 cat（哪一类）、title，再按需要写 img / text / link / date / note。
+   平时画上不显示任何字，鼠标移到物件上才透一团暖光、冒出分类名；手机上画下面另排一行按钮。 */
+body { padding-top: 0; }
+.home { position: fixed; z-index: 5; top: max(12px, env(safe-area-inset-top, 0px)); left: max(12px, env(safe-area-inset-left, 0px)); font-size: 13px; padding: 4px 12px; border-radius: 99px; background: rgba(26,18,10,.6); color: var(--text); text-decoration: none; }
+.stage { width: 100%; display: flex; justify-content: center; background: #2a1d12; }
+.scene { position: relative; width: 100%; max-width: min(1672px, calc(100svh * 1672 / 941)); aspect-ratio: 1672 / 941; }
+.scene img.bg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; display: block; pointer-events: none; user-select: none; -webkit-user-select: none; }
+.spot { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 14px; -webkit-tap-highlight-color: transparent; transition: background-color .3s, box-shadow .3s; }
+.spot:hover, .spot:focus-visible { background: radial-gradient(closest-side, rgba(255,226,160,.30), rgba(255,226,160,0)); box-shadow: 0 0 30px rgba(255,214,140,.25); outline: none; }
+.spot .tag { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, 4px); white-space: nowrap; font-family: var(--brush); font-size: clamp(13px, 1.3vw, 20px); line-height: 1.2; padding: 3px 12px; border-radius: 4px; background: linear-gradient(180deg, #f3e6c8, #e6d2aa); color: var(--paper-ink); box-shadow: 0 4px 12px rgba(0,0,0,.35); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+.spot.edge .tag { left: auto; right: 0; transform: translate(0, 4px); }
+.spot.edge:hover .tag, .spot.edge:focus-visible .tag { transform: translate(0, -4px); }
+.spot.low .tag { bottom: auto; top: 100%; transform: translate(-50%, -4px); }
+.spot:hover .tag, .spot:focus-visible .tag { opacity: 1; transform: translate(-50%, -4px); }
+.spot.low:hover .tag, .spot.low:focus-visible .tag { transform: translate(-50%, 4px); }
+.spot.spin:active { animation: nudge .4s; }
+@keyframes nudge { 50% { transform: rotate(-1.5deg); } }
+
+/* 展开的一类：一张和纸铺在画前 */
+.unfold { position: fixed; inset: 0; z-index: 20; overflow-y: auto; background: rgba(18,12,7,.74); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); padding-block: max(28px, env(safe-area-inset-top, 0px)) 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); opacity: 0; transition: opacity .3s; }
+.unfold.on { opacity: 1; }
+.sheet { position: relative; max-width: 760px; margin: 0 auto; color: #2a1d12; aspect-ratio: 1094 / 1148; box-sizing: border-box;
+  /* 东家的收藏册：上下两截是原画，中间那一小条往下铺，字多了本子就跟着变长 */
+  background: url(../img/collection/book-top.webp) center top / 100% auto no-repeat,
+              url(../img/collection/book-bottom.webp) center bottom / 100% auto no-repeat,
+              url(../img/collection/book-mid.webp) center top / 100% auto repeat-y;
+  padding: 17% 6.5% 30% 12%; filter: drop-shadow(0 18px 30px rgba(0,0,0,.55)); transform: translateY(18px); transition: transform .45s cubic-bezier(.2,.8,.3,1); }
+.unfold.on .sheet { transform: none; }
+.sheet h2 { margin: 0; font-family: var(--brush); font-weight: 400; font-size: clamp(22px, 4vw, 30px); letter-spacing: .06em; }
+.sheet .sub { margin: 4px 0 24px; font-size: 13px; letter-spacing: .16em; color: #8a6f52; }
+.sheet .blank { font-family: var(--brush); font-size: 22px; color: #8a6f52; margin: 24px 0 8px; }
+.sheet .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 16px; }
+.sheet .card { all: unset; cursor: pointer; display: grid; gap: 6px; align-content: start; }
+.sheet .card .ph { aspect-ratio: 1; display: grid; place-items: center; overflow: hidden; background: #2a1d12; border: 6px solid #fff8ea; box-shadow: 0 3px 10px rgba(60,40,20,.3); }
+.sheet .card .ph img { width: 100%; height: 100%; object-fit: cover; }
+.sheet .card .ph.txt { background: #fff8ea; color: #7a6750; font-family: var(--brush); font-size: 30px; }
+.sheet .card b { font-weight: 600; font-size: 14.5px; }
+.sheet .card span { font-size: 12.5px; color: #8a6f52; line-height: 1.5; }
+.sheet .card:hover .ph, .sheet .card:focus-visible .ph { box-shadow: 0 0 0 2px #b8402e, 0 3px 10px rgba(60,40,20,.3); }
+.sheet .back { all: unset; cursor: pointer; font-size: 13px; color: #a4402f; display: inline-block; margin-bottom: 14px; }
+.sheet .big { display: block; width: 100%; max-height: 70vh; object-fit: contain; margin: 0 0 18px; background: #2a1d12; border: 8px solid #fff8ea; box-shadow: 0 4px 14px rgba(60,40,20,.3); box-sizing: border-box; }
+.sheet p { margin: 8px 0 0; font-size: 16.5px; line-height: 1.9; white-space: pre-line; }
+.sheet .date { font-size: 12px; letter-spacing: .18em; color: #a4402f; }
+.sheet .go { display: inline-block; margin-top: 14px; color: #a4402f; }
+.shut { position: fixed; z-index: 21; top: max(12px, env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); font: inherit; font-size: 13px; padding: 6px 14px; border-radius: 99px; border: 0; cursor: pointer; background: rgba(26,18,10,.7); color: var(--text); }
+@media (prefers-reduced-motion: reduce) { .unfold, .sheet { transition: none; } }
+</style>
+</head>
+<body>
+<a class="home" href="index.html">← 东家的屋</a>
+<div class="stage">
+  <div class="scene" id="scene">
+    <img class="bg" src="../img/collection/shelf.webp" alt="博物架：一整面木架子，摆着古籍、装着发光晶石的玻璃瓶、天体仪、明信片信匣；桌上摊着画卷，正中一盏走马灯，右边一面多格抽屉柜" width="1672" height="941">
+  </div>
+</div>
+<div class="board-wrap"><div class="board">
+  <div class="board-head"><h1>博物架</h1></div>
+  <div class="board-sub">东家的收藏册</div>
+  <div class="board-tags" id="doorplate"></div>
+  <a class="board-back" href="index.html">← 回东家的屋</a>
+</div></div>
+<script>
+(async () => {
+  // 七样物件，各管一类（坐标按画 1672×941：左、上、宽、高）
+  const CATS = [
+    { id: "words",    name: "古籍",       label: "文字 · 文章 · 指令", box: [298, 66, 196, 136], icon: "books" },
+    { id: "sparks",   name: "晶石瓶",     label: "灵感碎片",           box: [708, 52, 200, 148], icon: "crystals" },
+    { id: "sites",    name: "天体仪",     label: "有趣的网站与工具",   box: [1196, 58, 152, 166], icon: "armillary" },
+    { id: "pictures", name: "明信片匣",   label: "图片 · 摄影 · 绘画", box: [1256, 260, 168, 120], icon: "postcards" },
+    { id: "mine",     name: "画卷",       label: "东家自己的创作",     box: [536, 666, 348, 102], icon: "scroll", low: true },
+    { id: "curios",   name: "抽屉柜",     label: "其他珍藏",           box: [1446, 328, 222, 510], icon: "drawers", edge: true },
+    { id: "lantern",  name: "走马灯",     label: "随手抽一件",         box: [878, 302, 250, 392], icon: "lantern" },
+  ];
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const pct = ([x, y, w, h]) => `left:${x / 16.72}%;top:${y / 9.41}%;width:${w / 16.72}%;height:${h / 9.41}%`;
+  const scene = document.getElementById("scene");
+  scene.insertAdjacentHTML("beforeend", CATS.map(c =>
+    `<button class="spot${c.low ? " low" : ""}${c.edge ? " edge" : ""}${c.id === "lantern" ? " spin" : ""}" data-cat="${c.id}" style="${pct(c.box)}" aria-label="${esc(c.name)}：${esc(c.label)}"><span class="tag">${esc(c.label)}</span></button>`).join(""));
+  document.getElementById("doorplate").insertAdjacentHTML("beforeend",
+    CATS.map(c => `<button data-cat="${c.id}"><img src="../img/collection/ui/${c.icon}.webp" alt=""><span>${esc(c.name)}</span></button>`).join(""));
+
+  const items = await fetch("../data/collection.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : []).catch(() => []);
+  const day = d => String(d || "").replaceAll("-", ".");
+  let layer = null, lastFocus = null, current = null;
+
+  const close = () => {
+    if (!layer) return;
+    const l = layer; layer = null;
+    l.classList.remove("on"); setTimeout(() => l.remove(), 300);
+    document.body.style.overflow = "";
+    lastFocus && lastFocus.focus();
+  };
+  const open = html => {
+    if (!layer) {
+      lastFocus = document.activeElement;
+      layer = document.createElement("div");
+      layer.className = "unfold";
+      layer.setAttribute("role", "dialog"); layer.setAttribute("aria-modal", "true");
+      layer.innerHTML = `<button class="shut">收起</button><article class="sheet"></article>`;
+      document.body.append(layer);
+      document.body.style.overflow = "hidden";
+      layer.addEventListener("click", ev => { if (ev.target === layer || ev.target.closest(".shut")) close(); });
+      requestAnimationFrame(() => requestAnimationFrame(() => layer && layer.classList.add("on")));
+      layer.querySelector(".shut").focus();
+    }
+    layer.querySelector(".sheet").innerHTML = html;
+    layer.scrollTop = 0;
+  };
+
+  const card = (it, i) => `<button class="card" data-item="${i}">
+      <div class="ph${it.img ? "" : " txt"}">${it.img ? `<img src="../${esc(it.img)}" alt="" loading="lazy">` : esc((it.title || "·").slice(0, 1))}</div>
+      <b>${esc(it.title)}</b>${it.text || it.note ? `<span>${esc(String(it.note || it.text).slice(0, 30))}${String(it.note || it.text).length > 30 ? "…" : ""}</span>` : ""}
+    </button>`;
+  const listHTML = c => {
+    const mine = items.map((it, i) => [it, i]).filter(([it]) => it.cat === c.id);
+    return `<h2>${esc(c.label)}</h2><div class="sub">${esc(c.name)}</div>
+      ${mine.length ? `<div class="grid">${mine.map(([it, i]) => card(it, i)).join("")}</div>`
+                    : `<p class="blank">这一格还空着，等东家放东西进来。</p>`}`;
+  };
+  const oneHTML = (it, fromCat) => `${fromCat ? `<button class="back" data-cat="${fromCat}">← 回${esc(CATS.find(c => c.id === fromCat).label)}</button>` : ""}
+      ${it.img ? `<img class="big" src="../${esc(it.img)}" alt="${esc(it.title)}">` : ""}
+      <h2>${esc(it.title)}</h2>${it.date ? `<div class="date">${esc(day(it.date))}</div>` : ""}
+      ${it.text ? `<p>${esc(it.text)}</p>` : ""}${it.note ? `<p>${esc(it.note)}</p>` : ""}
+      ${it.link ? `<a class="go" href="${esc(it.link)}" target="_blank" rel="noopener">打开 →</a>` : ""}`;
+
+  document.addEventListener("click", ev => {
+    const t = ev.target.closest("[data-cat],[data-item]");
+    if (!t) return;
+    if (t.dataset.item !== undefined) { const it = items[+t.dataset.item]; open(oneHTML(it, current)); return; }
+    const c = CATS.find(x => x.id === t.dataset.cat);
+    if (c.id === "lantern") {
+      current = null;
+      if (!items.length) { open(`<h2>走马灯</h2><p class="blank">灯里还没有影子。</p>`); return; }
+      const it = items[Math.floor(Math.random() * items.length)];
+      const from = CATS.find(x => x.id === it.cat);
+      open(`<div class="sub">走马灯转了一圈，停在这一件</div>${oneHTML(it, null)}${from ? `<p><button class="back" data-cat="${from.id}">看「${esc(from.label)}」这一类 →</button></p>` : ""}<p><button class="back" data-cat="lantern">再转一次</button></p>`);
+      return;
+    }
+    current = c.id;
+    open(listHTML(c));
+  });
+  addEventListener("keydown", ev => { if (ev.key === "Escape") close(); });
+})();
+</script>
+</body>
+</html>
