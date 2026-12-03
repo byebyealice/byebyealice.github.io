@@ -31,7 +31,7 @@ body { padding-top: 0; }
 .brew[aria-current] .steam { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .brew .steam path { animation: none; opacity: .7; } }
 /* 停上去冒出一张小签：谁的位子 */
-.cup .tag { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, 4px); white-space: nowrap; font-family: var(--brush); font-size: clamp(13px, 1.3vw, 20px); line-height: 1.2; padding: 3px 12px; border-radius: 4px; background: linear-gradient(180deg, #f3e6c8, #e6d2aa); color: var(--paper-ink); box-shadow: 0 4px 12px rgba(0,0,0,.35); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+.cup .tag { color: #3a2a1a; background: url(../img/collection/ui/tag.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 3px 5px rgba(0,0,0,.35)); position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, 4px); white-space: nowrap; font-family: var(--brush); font-size: clamp(13px, 1.3vw, 20px); line-height: 1.2; padding: 1em 1.7em .55em; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
 .cup .tag small { font-family: var(--serif); font-size: .62em; color: var(--paper-muted); margin-left: 6px; }
 .cup:hover .tag, .cup:focus-visible .tag { opacity: 1; transform: translate(-50%, -4px); }
 .cup.empty-seat { cursor: default; }

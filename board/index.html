@@ -34,7 +34,7 @@ body { padding-top: 0; background: #2a1d12; }
 /* 锅：揭盖 */
 .pot { all: unset; position: absolute; left: 330px; top: 500px; width: 290px; height: 112px; cursor: pointer; border-radius: 50%; transition: box-shadow .25s, background-color .25s; -webkit-tap-highlight-color: transparent; }
 .pot:hover, .pot:focus-visible { background: radial-gradient(closest-side, rgba(255,226,160,.25), rgba(255,226,160,0)); outline: none; }
-.tag { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, 4px); white-space: nowrap; font-family: var(--brush); font-size: 22px; line-height: 1.2; padding: 3px 12px; border-radius: 4px; color: #3a2a1a; background: #f6eedd url(../img/paper/washi.webp) 0 0 / 256px; box-shadow: 0 4px 12px rgba(0,0,0,.3); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+.tag { color: #3a2a1a; background: url(../img/collection/ui/tag.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 3px 5px rgba(0,0,0,.35)); position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, 4px); white-space: nowrap; font-family: var(--brush); font-size: 22px; line-height: 1.2; padding: 1em 1.7em .55em; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
 .pot:hover .tag, .pot:focus-visible .tag { opacity: 1; transform: translate(-50%, -6px); }
 
 /* 灶膛的火：今天有新的一回就烧旺 */

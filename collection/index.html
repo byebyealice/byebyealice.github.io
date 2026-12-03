@@ -21,7 +21,7 @@ body { padding-top: 0; background: #2a1d12; }
 .scene.no-fade img.night { transition: none; }
 .spot { position: absolute; display: block; border-radius: 10px; text-decoration: none; -webkit-tap-highlight-color: transparent; transition: background-color .25s, box-shadow .25s; }
 .spot:hover, .spot:focus-visible { background: rgba(255,236,190,.12); box-shadow: 0 0 26px rgba(255,214,140,.45); outline: none; }
-.spot .tag { font-family: var(--brush); line-height: 1.2; color: #3a2a1a; background: #f6eedd url(../img/paper/washi.webp) 0 0 / 256px; box-shadow: 0 3px 10px rgba(0,0,0,.3); border-radius: 3px; }
+.spot .tag { color: #3a2a1a; background: url(../img/collection/ui/tag.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 3px 5px rgba(0,0,0,.35)); font-family: var(--brush); line-height: 1.2; }
 .spot .tag { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, 4px); white-space: nowrap; font-size: clamp(13px, 1.3vw, 20px); padding: 3px 12px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
 .spot:hover .tag, .spot:focus-visible .tag { opacity: 1; transform: translate(-50%, -4px); }
 /* 画右下角一张小纸签，点了进博物架 */
