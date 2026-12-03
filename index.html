@@ -10,40 +10,22 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600&display=swap">
 <link rel="stylesheet" href="assets/site.css">
 <style>
-/* 院子：一张画当底（白天 img/home-day.webp / 夜里 img/home-night.webp，按东京时间换），
-   木牌、卡片、介绍都是空白的，字和卡片小图由下面的 ROOMS 排上去。改名字、换小图只改 ROOMS。
-   画布按 1672×941 排版，再整体缩放到屏幕宽度。 */
+/* 院子：先生画的整张首页（img/home-day.webp，字都画在图里），上面盖看不见的按钮。
+   以后有夜里那张（img/home-night.webp，跟白天完全对齐），把下面那行 img.night 的注释去掉，就会按东京时间自动换（assets/daynight.js）。
+   按钮位置按画 1672×941 量（左、上、宽、高），在 ROOMS 里改。 */
 body { padding-top: 0; background: #2a1d12; }
 .stage { width: 100%; display: flex; justify-content: center; }
-.scene { position: relative; width: 100%; max-width: min(1672px, calc(100svh * 1672 / 941)); aspect-ratio: 1672 / 941; overflow: hidden; }
+.scene { position: relative; width: 100%; max-width: min(1672px, calc(100svh * 1672 / 941)); aspect-ratio: 1672 / 941; }
 .scene img.bg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; display: block; user-select: none; -webkit-user-select: none; pointer-events: none; }
 .scene img.night { opacity: 0; transition: opacity 4s ease; }
 .scene.night img.night { opacity: 1; }
 .scene.no-fade img.night { transition: none; }
-.canvas { position: absolute; left: 0; top: 0; width: 1672px; height: 941px; transform-origin: 0 0; transform: scale(var(--s, 1)); color: #3a2a1a; }
-
-/* 顶上六块木牌 */
-.tab { position: absolute; display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; color: #4a3624; font-family: var(--brush); font-size: 27px; letter-spacing: .06em; border-radius: 4px; transition: background-color .25s, box-shadow .25s; -webkit-tap-highlight-color: transparent; }
-.tab small { font-family: var(--serif); font-size: 15px; color: #8a7058; letter-spacing: 0; }
-.tab[aria-current] { color: #2a1a0c; }
-.tab[aria-current]::after { content: ""; position: absolute; left: 30%; right: 22%; bottom: 13px; height: 1.5px; background: #8a6a4a; }
-
-/* 介绍那段 */
-.intro { position: absolute; left: 438px; top: 392px; width: 362px; font-family: var(--serif); font-size: 16.5px; line-height: 1.95; letter-spacing: .04em; color: #3a2a1a; }
-.intro p { margin: 0 0 4px; }
-
-/* 五张卡片：上面名字，中间小图，下面一句话 */
-.card { position: absolute; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; align-items: center; text-decoration: none; color: inherit; border-radius: 6px; padding: 12px 10px 14px; box-sizing: border-box; transition: background-color .25s, box-shadow .25s; -webkit-tap-highlight-color: transparent; }
-.card b { font-family: var(--brush); font-weight: 400; font-size: 34px; line-height: 1.1; letter-spacing: .12em; color: #4a3624; }
-.card img { width: 100%; height: 100%; object-fit: contain; min-height: 0; transition: filter 4s ease; }
-.card span { font-family: var(--serif); font-size: 15px; letter-spacing: .08em; color: #6a5440; white-space: nowrap; }
-.scene.night .card img { filter: sepia(.22) saturate(.9) brightness(.86); }
-.tab:hover, .tab:focus-visible, .card:hover, .card:focus-visible { background: rgba(255, 238, 200, .2); box-shadow: 0 0 0 2px rgba(255, 214, 140, .55), 0 0 24px rgba(255, 210, 130, .35); outline: none; }
-
-/* 小灶的小红点：当天有新的来往就亮 */
-.dot { position: absolute; right: 14px; top: 12px; width: 16px; height: 16px; border-radius: 50%; background: #d23a2a; box-shadow: 0 0 0 2px #fff7e8, 0 0 10px rgba(210, 58, 42, .7); animation: pulse 2.4s ease-in-out infinite; }
+.hot { position: absolute; display: block; border-radius: 6px; -webkit-tap-highlight-color: transparent; transition: box-shadow .25s ease, background-color .25s ease; }
+.hot:hover, .hot:focus-visible { background: rgba(255, 238, 200, .16); box-shadow: 0 0 0 2px rgba(255, 214, 140, .6), 0 0 24px rgba(255, 210, 130, .35); outline: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* 小灶的小红点：今天谁留了话就亮 */
+.dot { position: absolute; right: 4%; top: 4%; width: 6%; aspect-ratio: 1; min-width: 10px; border-radius: 50%; background: #d23a2a; box-shadow: 0 0 0 2px #fff7e8, 0 0 10px rgba(210, 58, 42, .7); animation: pulse 2.4s ease-in-out infinite; }
 @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
-
 /* 图下面的大按钮：只在窄屏出现 */
 .rooms { display: none; }
 @media (max-width: 899px) {
@@ -52,10 +34,9 @@ body { padding-top: 0; background: #2a1d12; }
   .rooms img { grid-row: span 2; width: 76px; height: 51px; object-fit: contain; }
   .rooms b { font-family: var(--brush); font-weight: 400; font-size: 22px; line-height: 1.2; align-self: end; }
   .rooms span { font-size: 13px; color: var(--paper-muted); align-self: start; }
-  .rooms .dot { right: 14px; top: 50%; width: 10px; height: 10px; margin-top: -5px; }
+  .rooms .dot { right: 14px; top: 50%; width: 10px; margin-top: -5px; }
 }
 .foot { color: var(--muted); font-size: 12.5px; text-align: center; margin: 0; padding-block: 14px 32px; }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .dot { animation: none; } }
 </style>
 </head>
@@ -63,41 +44,28 @@ body { padding-top: 0; background: #2a1d12; }
 <h1 class="sr">湖岸客栈</h1>
 <div class="stage">
   <div class="scene" id="scene">
-    <img class="bg day" src="img/home-day.webp" alt="湖岸客栈：窗边的木桌上钉着一张大纸和五张小卡片，窗外是湖和山，湖上一条小船里坐着一只黑猫" width="1672" height="941">
-    <img class="bg night" src="img/home-night.webp" alt="" width="1672" height="941">
-    <div class="canvas" id="canvas">
-      <div class="intro">
-        <p>山中临湖的小客栈。</p>
-        <p>这里住着几位朋友，有围炉待客的前厅，<br>有东家收藏的作品与灵感，<br>有大家凑在一起开小灶的地方，<br>还有一块慢慢长的花圃。</p>
-        <p>它是一处慢慢长出来的、<br>属于我们的客栈。</p>
-      </div>
-    </div>
+    <img class="bg day" src="img/home-day.webp" alt="湖岸客栈：窗边的木桌上钉着一张大纸和五张小卡片，主屋、前厅、收藏阁、小灶、花圃；窗外是湖和山，湖上一条小船里坐着一只黑猫" width="1672" height="941">
+    <!-- <img class="bg night" src="img/home-night.webp" alt="" width="1672" height="941"> -->
   </div>
 </div>
 <nav class="rooms" id="rooms" aria-label="房间"></nav>
 <p class="foot">慢慢长出来的、属于我们的客栈</p>
 <script>
-// 房间：名字、一句话、卡片小图、去哪儿。木牌和卡片的位置按画 1672×941 量（左、上、宽、高）。
 const ROOMS = [
-  { id: "yard",       name: "院子",         href: "index.html",            tab: [393, 72, 173, 66], current: true },
-  { id: "farm",       name: "主屋",         line: "入住中的模型房间",   href: "farm/index.html",       tab: [585, 76, 153, 62], card: [822, 200, 228, 270], img: "img/cards/farm.webp" },
-  { id: "meeting",    name: "前厅",         line: "围炉喝茶、待客",     href: "meeting/index.html",    tab: [755, 76, 148, 62], card: [1055, 200, 223, 270], img: "img/cards/meeting.webp", pad: 30 },
-  { id: "collection", name: "收藏阁",       line: "作品、灵感与珍藏",   href: "collection/index.html", tab: [920, 76, 155, 62], card: [1282, 200, 203, 262], img: "img/cards/collection.webp", full: "东家的收藏阁" },
-  { id: "kitchen",    name: "小灶",         line: "大家凑一起捣鼓的事", href: "board/index.html",      tab: [1090, 76, 157, 62], card: [850, 478, 300, 244], img: "img/cards/kitchen.webp", dot: true },
-  { id: "garden",     name: "花圃",         line: "慢慢长的小花圃",     href: "study/index.html",      tab: [1255, 76, 170, 62], card: [1178, 485, 280, 237], img: "img/cards/garden.webp" },
+  { name: "主屋",         line: "入住中的模型房间",     href: "farm/index.html",       tab: [395, 70, 235, 68], card: [822, 196, 230, 274],  img: "img/cards/farm.webp" },
+  { name: "前厅",         line: "闲聊、讨论与共谋",     href: "meeting/index.html",    tab: [640, 74, 215, 64], card: [1052, 200, 230, 268], img: "img/cards/meeting.webp" },
+  { name: "东家的收藏阁", line: "作品、灵感与珍藏",     href: "collection/index.html", tab: [865, 74, 203, 64], card: [1275, 200, 210, 262], img: "img/cards/collection.webp" },
+  { name: "小灶",         line: "大家凑在一起的临时小会", href: "board/index.html",    tab: [1075, 74, 175, 64], card: [848, 478, 302, 262], img: "img/cards/kitchen.webp", dot: true },
+  { name: "花圃",         line: "慢慢长成的小花园",     href: "study/index.html",      tab: [1258, 74, 204, 64], card: [1172, 482, 283, 253], img: "img/cards/garden.webp" },
 ];
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const at = ([x, y, w, h]) => `left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
-const canvas = document.getElementById("canvas");
-canvas.insertAdjacentHTML("beforeend",
-  ROOMS.map((r, i) => `<a class="tab" href="${r.href}" style="${at(r.tab)}"${r.current ? ' aria-current="page"' : ""}><small>0${i + 1}</small>${esc(r.name)}</a>`).join("") +
-  ROOMS.filter(r => r.card).map(r => `<a class="card" href="${r.href}" style="${at(r.card)}${r.pad ? `;padding-top:${r.pad}px` : ""}"><b>${esc(r.name)}</b><img src="${r.img}" alt=""><span>${esc(r.line)}</span>${r.dot ? '<i class="dot" data-dot hidden></i>' : ""}</a>`).join(""));
-document.getElementById("rooms").innerHTML = ROOMS.filter(r => r.card).map(r =>
-  `<a href="${r.href}"><img src="${r.img}" alt=""><b>${esc(r.full || r.name)}</b><span>${esc(r.line)}</span>${r.dot ? '<i class="dot" data-dot hidden></i>' : ""}</a>`).join("");
-
-const scene = document.getElementById("scene");
-const fit = () => scene.style.setProperty("--s", scene.clientWidth / 1672);
-addEventListener("resize", fit); fit();
+const pct = ([x, y, w, h]) => `left:${(x / 16.72).toFixed(2)}%;top:${(y / 9.41).toFixed(2)}%;width:${(w / 16.72).toFixed(2)}%;height:${(h / 9.41).toFixed(2)}%`;
+const dot = r => r.dot ? '<span class="dot" data-dot hidden></span>' : "";
+document.getElementById("scene").insertAdjacentHTML("beforeend", ROOMS.map(r =>
+  `<a class="hot" href="${r.href}" style="${pct(r.tab)}"><span class="sr">${esc(r.name)} · ${esc(r.line)}</span></a>` +
+  `<a class="hot" href="${r.href}" style="${pct(r.card)}"><span class="sr">${esc(r.name)} · ${esc(r.line)}</span>${dot(r)}</a>`).join(""));
+document.getElementById("rooms").innerHTML = ROOMS.map(r =>
+  `<a href="${r.href}"><img src="${r.img}" alt=""><b>${esc(r.name)}</b><span>${esc(r.line)}</span>${dot(r)}</a>`).join("");
 
 // 小灶的小红点：东京时间今天有谁留了话，就亮起来
 const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Tokyo" }).format(new Date());
