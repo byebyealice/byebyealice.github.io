@@ -21,12 +21,16 @@ body { padding-top: 0; background: #2a1d12; }
 .scene.no-fade img.night { transition: none; }
 .spot { position: absolute; display: block; border-radius: 10px; text-decoration: none; -webkit-tap-highlight-color: transparent; transition: background-color .25s, box-shadow .25s; }
 .spot:hover, .spot:focus-visible { background: rgba(255,236,190,.12); box-shadow: 0 0 26px rgba(255,214,140,.45); outline: none; }
-.spot .tag, .sign { font-family: var(--brush); line-height: 1.2; color: #3a2a1a; background: #f6eedd url(../img/paper/washi.webp) 0 0 / 256px; box-shadow: inset 0 0 0 1px rgba(60,90,130,.35), 0 3px 10px rgba(0,0,0,.3); border-radius: 3px; }
+.spot .tag { font-family: var(--brush); line-height: 1.2; color: #3a2a1a; background: #f6eedd url(../img/paper/washi.webp) 0 0 / 256px; box-shadow: 0 3px 10px rgba(0,0,0,.3); border-radius: 3px; }
 .spot .tag { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, 4px); white-space: nowrap; font-size: clamp(13px, 1.3vw, 20px); padding: 3px 12px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
 .spot:hover .tag, .spot:focus-visible .tag { opacity: 1; transform: translate(-50%, -4px); }
 /* 画右下角一张小纸签，点了进博物架 */
-.sign { position: absolute; right: 2.2%; bottom: 3%; padding: .35em .9em; font-size: clamp(14px, 1.7vw, 24px); letter-spacing: .1em; text-decoration: none; transform: rotate(-2deg); transition: transform .2s; }
-.sign:hover, .sign:focus-visible { transform: rotate(0) translateY(-2px); outline: none; }
+.sign { position: absolute; right: 1.6%; bottom: 2%; width: clamp(96px, 13vw, 210px); aspect-ratio: 650 / 285; text-decoration: none;
+  background: url(../img/collection/ui/tag.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 3px 5px rgba(40,25,10,.4)); transition: transform .2s; }
+.sign .in { position: absolute; inset: 18% 6% 6% 5%; display: grid; grid-template-columns: 40% 1fr; align-items: center; }
+.sign img { width: 100%; height: 100%; object-fit: contain; }
+.sign span { font-family: var(--brush); font-size: clamp(12px, 1.5vw, 24px); color: #3a2a1a; text-align: center; white-space: nowrap; }
+.sign:hover, .sign:focus-visible { transform: translateY(-3px); outline: none; }
 </style>
 </head>
 <body>
@@ -36,7 +40,7 @@ body { padding-top: 0; background: #2a1d12; }
     <img class="bg day" src="../img/collection/room-day.webp" alt="东家的屋：两层的巫师房，浅色原木，楼下一整面博物架摆满发光的瓶子、鸟笼和书，桌上一盏走马灯；楼上是卧房，栏杆上趴着一只黑猫" width="1672" height="941">
     <img class="bg night" src="../img/collection/room-night.webp" alt="" width="1672" height="941">
     <a class="spot" href="shelf.html" style="left:31.10%;top:31.67%;width:42.22%;height:36.34%"><span class="tag">博物架 · 进收藏阁</span></a>
-    <a class="sign" href="shelf.html">博物架 →</a>
+    <a class="sign" href="shelf.html"><span class="in"><img src="../img/collection/ui/drawers.webp" alt=""><span>博物架</span></span></a>
   </div>
 </div>
 <script src="../assets/daynight.js"></script>

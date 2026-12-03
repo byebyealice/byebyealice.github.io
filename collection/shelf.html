@@ -21,12 +21,14 @@ body { padding-top: 0; background: #2a1d12; }
 .scene.night img.night { opacity: 1; }
 .scene.no-fade img.night { transition: none; }
 /* 托盘：压在画最下面那一截，横排七张小纸签 */
-.tray { z-index: 2; position: absolute; left: 50%; bottom: 2.5%; transform: translateX(-50%); width: min(96%, 1180px); display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(4px, .9vw, 12px); padding: clamp(5px, .8vw, 10px); box-sizing: border-box;
-  background: rgba(246, 238, 221, .72); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(60,90,130,.28), 0 6px 18px rgba(40,25,10,.25); }
-.tray button { all: unset; box-sizing: border-box; cursor: pointer; min-width: 0; display: flex; align-items: center; justify-content: center; gap: .3em; padding: .25em .3em; border-radius: 4px; font-family: var(--brush); font-size: clamp(12px, 1.35vw, 21px); line-height: 1.1; color: #3a2a1a; white-space: nowrap; background: #fbf6ea url(../img/paper/washi.webp) 0 0 / 256px; box-shadow: inset 0 0 0 1px rgba(60,90,130,.3); transition: transform .2s, box-shadow .2s; -webkit-tap-highlight-color: transparent; }
-.tray button:hover, .tray button:focus-visible { transform: translateY(-2px); box-shadow: inset 0 0 0 1px rgba(184,64,46,.55), 0 3px 8px rgba(40,25,10,.25); }
-.tray img { width: clamp(20px, 2.6vw, 40px); height: auto; flex: none; }
-@media (max-width: 760px) { .tray span { display: none; } .tray button { padding: 2px; } .tray img { width: 100%; max-width: 34px; } }
+.tray { z-index: 2; position: absolute; left: 50%; bottom: 2%; transform: translateX(-50%); width: min(97%, 1240px); display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(3px, .7vw, 10px); }
+/* 每个按钮是一张钉在桌沿上的和纸签（img/collection/ui/tag.webp），左边小图标，右边字 */
+.tray button { all: unset; box-sizing: border-box; cursor: pointer; min-width: 0; aspect-ratio: 650 / 285; display: grid; grid-template-columns: 44% 1fr; align-items: center; padding: 13% 6% 5% 5%;
+  background: url(../img/collection/ui/tag.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 3px 4px rgba(40,25,10,.35)); transition: transform .2s; -webkit-tap-highlight-color: transparent; }
+.tray button:hover, .tray button:focus-visible { transform: translateY(-3px); }
+.tray img { width: 100%; height: auto; max-height: 100%; object-fit: contain; pointer-events: none; }
+.tray span { font-family: var(--brush); font-size: clamp(11px, 1.25vw, 22px); line-height: 1.1; text-align: center; white-space: nowrap; color: #3a2a1a; }
+@media (max-width: 760px) { .tray button { grid-template-columns: 1fr; padding: 16% 18% 6%; } .tray span { display: none; } }
 .backlink { position: fixed; z-index: 5; bottom: max(12px, env(safe-area-inset-bottom, 0px)); left: max(12px, env(safe-area-inset-left, 0px)); }
 .scene img.bg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; display: block; pointer-events: none; user-select: none; -webkit-user-select: none; }
 .spot { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 14px; -webkit-tap-highlight-color: transparent; transition: background-color .3s, box-shadow .3s; }
@@ -43,12 +45,12 @@ body { padding-top: 0; background: #2a1d12; }
 /* 展开的一类：一张和纸铺在画前 */
 .unfold { position: fixed; inset: 0; z-index: 20; overflow-y: auto; background: rgba(18,12,7,.74); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); padding-block: max(28px, env(safe-area-inset-top, 0px)) 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); opacity: 0; transition: opacity .3s; }
 .unfold.on { opacity: 1; }
-.sheet { position: relative; max-width: 760px; margin: 0 auto; color: #2a1d12; aspect-ratio: 1094 / 1148; box-sizing: border-box;
+.sheet { position: relative; max-width: 760px; margin: 0 auto; color: #2a1d12; aspect-ratio: 1092 / 1145; box-sizing: border-box;
   /* 东家的收藏册：上下两截是原画，中间那一小条往下铺，字多了本子就跟着变长 */
   background: url(../img/collection/book-top.webp) center top / 100% auto no-repeat,
               url(../img/collection/book-bottom.webp) center bottom / 100% auto no-repeat,
               url(../img/collection/book-mid.webp) center top / 100% auto repeat-y;
-  padding: 17% 6.5% 30% 12%; filter: drop-shadow(0 18px 30px rgba(0,0,0,.55)); transform: translateY(18px); transition: transform .45s cubic-bezier(.2,.8,.3,1); }
+  padding: 15% 6% 31% 11.5%; filter: drop-shadow(0 18px 30px rgba(0,0,0,.55)); transform: translateY(18px); transition: transform .45s cubic-bezier(.2,.8,.3,1); }
 .unfold.on .sheet { transform: none; }
 .sheet h2 { margin: 0; font-family: var(--brush); font-weight: 400; font-size: clamp(22px, 4vw, 30px); letter-spacing: .06em; }
 .sheet .sub { margin: 4px 0 24px; font-size: 13px; letter-spacing: .16em; color: #8a6f52; }
