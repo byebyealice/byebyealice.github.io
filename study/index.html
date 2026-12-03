@@ -3,21 +3,150 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>书房 · Alice</title>
+<title>花圃 · Alice</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600&display=swap">
 <link rel="stylesheet" href="../assets/site.css">
+<style>
+/* 花圃：慢慢长的地方。画在 img/garden/day.webp / night.webp（1672×941，两张对齐），按东京时间换（assets/daynight.js）。
+   花台上七个花盆，种了什么写在下面的 PLANTS 里；植物按「种下以后过了几天」长，浇过水的日子多算一天（记在这台设备的浏览器里）。
+   不会枯，不用签到。坐标按 1672×941 量。 */
+body { padding-top: 0; background: #2a1d12; }
+.home { position: fixed; z-index: 5; top: max(12px, env(safe-area-inset-top, 0px)); left: max(12px, env(safe-area-inset-left, 0px)); font-size: 13px; padding: 4px 12px; border-radius: 99px; background: rgba(26,18,10,.6); color: var(--text); text-decoration: none; }
+.stage { width: 100%; min-height: 100svh; display: flex; align-items: center; justify-content: center; }
+.scene { position: relative; width: 100%; max-width: min(1672px, calc(100svh * 1672 / 941)); aspect-ratio: 1672 / 941; overflow: hidden; }
+.scene img.bg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; display: block; pointer-events: none; user-select: none; -webkit-user-select: none; }
+.scene img.night { opacity: 0; transition: opacity 4s ease; }
+.scene.night img.night { opacity: 1; }
+.scene.no-fade img.night { transition: none; }
+.canvas { position: absolute; left: 0; top: 0; width: 1672px; height: 941px; transform-origin: 0 0; transform: scale(var(--s, 1)); }
+
+/* 竹牌上的名字 */
+.sign { position: absolute; left: 887px; top: 409px; width: 94px; height: 50px; display: grid; place-items: center; font-family: var(--brush); font-size: 26px; letter-spacing: .1em; color: #3a2414; mix-blend-mode: multiply; pointer-events: none; }
+
+/* 花盆：按钮盖在盆上，植物从盆口长出来 */
+.pot { all: unset; position: absolute; top: 455px; width: 92px; height: 95px; cursor: pointer; border-radius: 10px; -webkit-tap-highlight-color: transparent; }
+.pot .plant { max-width: none; position: absolute; left: 50%; bottom: 72px; transform: translateX(-50%); pointer-events: none; transform-origin: 50% 100%; transition: transform .4s; }
+.pot:hover .plant { transform: translateX(-50%) rotate(-2deg); }
+.pot:hover, .pot:focus-visible { background: radial-gradient(closest-side, rgba(255,226,160,.25), rgba(255,226,160,0)); outline: none; }
+.tag { position: absolute; left: 50%; bottom: calc(100% + var(--up, 0px)); transform: translate(-50%, 4px); white-space: nowrap; font-family: var(--brush); font-size: 22px; line-height: 1.2; padding: 3px 12px; border-radius: 4px; color: #3a2a1a; background: #f6eedd url(../img/paper/washi.webp) 0 0 / 256px; box-shadow: 0 4px 12px rgba(0,0,0,.3); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 3; }
+.tag small { font-family: var(--serif); font-size: .62em; color: #8a6f52; margin-left: 6px; }
+.can:hover .tag, .can:focus-visible .tag { opacity: 1; transform: translate(-50%, -4px); }
+.pot .tag { bottom: auto; top: 100%; transform: translate(-50%, -4px); }
+.pot:hover .tag, .pot:focus-visible .tag { opacity: 1; transform: translate(-50%, 6px); }
+
+/* 水壶：点一下拿起来，再点花盆浇水 */
+.can { all: unset; position: absolute; left: 1080px; top: 668px; width: 255px; height: 185px; cursor: pointer; border-radius: 16px; -webkit-tap-highlight-color: transparent; }
+.can:hover, .can:focus-visible { background: radial-gradient(closest-side, rgba(255,226,160,.25), rgba(255,226,160,0)); outline: none; }
+.holding .can { background: radial-gradient(closest-side, rgba(255,226,160,.35), rgba(255,226,160,0)); }
+.holding .pot { cursor: copy; }
+.lifted { position: absolute; width: 130px; pointer-events: none; z-index: 4; opacity: 0; transform: rotate(0); transition: opacity .25s; }
+.lifted.on { opacity: 1; }
+.lifted.pour { transform: rotate(-28deg); transition: transform .3s ease, opacity .25s; transform-origin: 70% 60%; }
+.drop { position: absolute; width: 5px; height: 9px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: rgba(170, 215, 255, .9); box-shadow: 0 0 3px rgba(255,255,255,.8); pointer-events: none; z-index: 4; animation: fall .7s ease-in forwards; }
+@keyframes fall { from { transform: translateY(0); opacity: 1; } to { transform: translateY(70px); opacity: 0; } }
+
+/* 一行小字提示 */
+.toast { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 10px); z-index: 10; padding: 8px 18px; border-radius: 6px; font-family: var(--brush); font-size: 20px; color: #3a2a1a; background: #f6eedd url(../img/paper/washi.webp) 0 0 / 256px; box-shadow: 0 6px 18px rgba(0,0,0,.4); opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; white-space: nowrap; }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { .drop { animation-duration: .01s; } .lifted.pour { transition: none; } }
+</style>
 </head>
-<body data-page="study" data-root="../">
-<main class="wrap page">
-  <div class="page-head">
-    <div class="eyebrow">自己写的</div>
-    <h1>书房</h1>
-    <p>专栏和随笔。上了锁的，点开输密码才看得到。</p>
+<body>
+<a class="home" href="../index.html">← 院子</a>
+<div class="stage">
+  <div class="scene" id="scene">
+    <img class="bg day" src="../img/garden/day.webp" alt="花圃：湖边的院子，左边木屋窗台上趴着一只黑猫，右边木花台上一排七个花盆，第一盆前插着竹牌，地上一只铜浇水壶、小铲子和一袋花种" width="1672" height="941">
+    <img class="bg night" src="../img/garden/night.webp" alt="" width="1672" height="941">
+    <div class="canvas" id="canvas">
+      <div class="sign" id="sign"></div>
+      <button class="can" id="can" aria-label="拿起水壶"><span class="tag" id="canTag">拿起水壶</span></button>
+      <img class="lifted" id="lifted" src="../img/garden/can.webp" alt="">
+    </div>
   </div>
-  <div id="out" class="page"></div>
-</main>
-<script src="../assets/site.js"></script>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(() => {
+  // 七个花盆的中心（按 1672×941 量），种了什么就写在 PLANTS 里，pot 是第几盆（从 0 数）
+  const POTS = [1001, 1097, 1193, 1289, 1384, 1479, 1574];
+  const PLANTS = [
+    { pot: 0, name: "朝朝", kind: "番茄", planted: "2026-12-03",
+      stages: [ // 过了几天以后换成哪一张
+        { from: 0,  img: "stage1", w: 108,  say: "刚种下" },
+        { from: 3,  img: "stage2", w: 112,  say: "发芽了" },
+        { from: 10, img: "stage3", w: 136, say: "开花了" },
+        { from: 24, img: "stage4", w: 156, say: "结果了" },
+      ] },
+  ];
+  const KEY = "garden-watered"; // { "2026-12-03": [0, 3] } 哪天浇过哪几盆
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+  const save = v => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} };
+  const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Tokyo" }).format(new Date());
+  const daysSince = d => Math.max(0, Math.round((Date.parse(today) - Date.parse(d)) / 864e5));
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+  const scene = document.getElementById("scene"), canvas = document.getElementById("canvas");
+  const fit = () => scene.style.setProperty("--s", scene.clientWidth / 1672);
+  addEventListener("resize", fit); fit();
+
+  const plantAt = i => PLANTS.find(p => p.pot === i);
+  const grown = p => { const w = load(); return daysSince(p.planted) + Object.keys(w).filter(d => d >= p.planted && (w[d] || []).includes(p.pot)).length; };
+  const stageOf = p => { const g = grown(p); return [...p.stages].reverse().find(s => g >= s.from); };
+
+  const render = () => {
+    canvas.querySelectorAll(".pot").forEach(el => el.remove());
+    canvas.insertAdjacentHTML("beforeend", POTS.map((x, i) => {
+      const p = plantAt(i);
+      if (!p) return `<button class="pot" data-pot="${i}" style="left:${x - 46}px" aria-label="第${i + 1}盆，空着"><span class="tag">空花盆<small>等东家种点什么</small></span></button>`;
+      const s = stageOf(p);
+      return `<button class="pot" data-pot="${i}" style="left:${x - 46}px" aria-label="${esc(p.name)}，${esc(s.say)}">
+        <img class="plant" src="../img/garden/${s.img}.webp" alt="" style="width:${s.w}px">
+        <span class="tag">${esc(p.name)}<small>${esc(p.kind)} · 第${daysSince(p.planted) + 1}天 · ${esc(s.say)}</small></span></button>`;
+    }).join(""));
+    const first = plantAt(0); document.getElementById("sign").textContent = first ? first.name : "";
+  };
+  render();
+
+  const toast = (() => { const t = document.getElementById("toast"); let h; return msg => { t.textContent = msg; t.classList.add("on"); clearTimeout(h); h = setTimeout(() => t.classList.remove("on"), 2200); }; })();
+  const lifted = document.getElementById("lifted"), canTag = document.getElementById("canTag");
+  let holding = false;
+  const hold = on => {
+    holding = on; scene.classList.toggle("holding", on); lifted.classList.toggle("on", false);
+    canTag.textContent = on ? "放下水壶" : "拿起水壶";
+    document.getElementById("can").setAttribute("aria-label", on ? "放下水壶" : "拿起水壶");
+    if (on) toast("水壶拿起来了，点一盆浇水吧");
+  };
+
+  const water = i => {
+    const x = POTS[i];
+    lifted.style.left = (x - 10) + "px"; lifted.style.top = "330px";
+    lifted.classList.add("on"); requestAnimationFrame(() => lifted.classList.add("pour"));
+    for (let k = 0; k < 14; k++) setTimeout(() => {
+      const d = document.createElement("span"); d.className = "drop";
+      d.style.left = (x - 30 + Math.random() * 30) + "px"; d.style.top = (418 + Math.random() * 10) + "px";
+      canvas.append(d); setTimeout(() => d.remove(), 800);
+    }, 120 + k * 60);
+    setTimeout(() => { lifted.classList.remove("pour"); setTimeout(() => lifted.classList.remove("on"), 250); }, 1100);
+
+    const p = plantAt(i);
+    if (!p) { toast("这盆还空着，土先润一润"); return; }
+    const w = load(); const list = w[today] || [];
+    if (list.includes(i)) { toast(`${p.name}今天已经喝饱啦`); return; }
+    const before = stageOf(p).img;
+    w[today] = [...list, i]; save(w);
+    setTimeout(() => { render(); const after = stageOf(p); toast(before !== after.img ? `${p.name}${after.say}！` : `${p.name}喝饱了，明天会再长一点`); }, 1000);
+  };
+
+  document.addEventListener("click", ev => {
+    if (ev.target.closest("#can")) { hold(!holding); return; }
+    const pot = ev.target.closest("[data-pot]");
+    if (pot && holding) { water(+pot.dataset.pot); return; }
+    if (pot && !holding) { toast("先拿起地上的水壶，再来浇"); }
+  });
+})();
+</script>
+<script src="../assets/daynight.js"></script>
 </body>
 </html>
