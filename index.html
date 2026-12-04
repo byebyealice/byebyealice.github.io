@@ -36,6 +36,16 @@ body { padding-top: 0; background: #2a1d12; }
   .rooms span { font-size: 13px; color: var(--paper-muted); align-self: start; }
   .rooms .dot { right: 14px; top: 50%; width: 10px; margin-top: -5px; }
 }
+/* 彩蛋：左上角 ALICE 那张纸签，点了铺开竣工合影 */
+.nameplate { position: absolute; left: 4.8%; top: 5.3%; width: 13.6%; height: 9.8%; display: block; border-radius: 4px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.nameplate:focus-visible { outline: 2px solid rgba(255, 214, 140, .7); outline-offset: 2px; }
+.photo { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: max(20px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(20px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); background: rgba(18,12,7,.78); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); opacity: 0; transition: opacity .35s; cursor: zoom-out; }
+.photo.on { opacity: 1; }
+.photo figure { margin: 0; max-width: min(1100px, 100%); background: #fbf6ea; padding: clamp(8px, 1.4vw, 18px) clamp(8px, 1.4vw, 18px) clamp(30px, 4vw, 54px); box-shadow: 0 24px 60px rgba(0,0,0,.55); transform: rotate(-1.2deg) translateY(16px) scale(.97); transition: transform .5s cubic-bezier(.2,.8,.3,1); }
+.photo.on figure { transform: rotate(-1.2deg); }
+.photo img { display: block; width: 100%; height: auto; max-height: calc(100svh - 140px); object-fit: contain; }
+.photo figcaption { margin-top: clamp(8px, 1.4vw, 16px); text-align: center; font-family: var(--brush); font-size: clamp(16px, 2.2vw, 26px); letter-spacing: .2em; color: #4a3624; }
+@media (prefers-reduced-motion: reduce) { .photo, .photo figure { transition: none; } }
 .foot { color: var(--muted); font-size: 12.5px; text-align: center; margin: 0; padding-block: 14px 32px; }
 @media (prefers-reduced-motion: reduce) { .dot { animation: none; } }
 </style>
@@ -76,6 +86,29 @@ Promise.all(["claude", "gpt", "muse", "grok", "gemini"].map(id =>
     if (!n) return;
     document.querySelectorAll("[data-dot]").forEach(d => { d.hidden = false; d.title = `今天有 ${n} 张纸条`; });
   });
+
+// 彩蛋：点 ALICE 纸签，铺开竣工合影
+document.getElementById("scene").insertAdjacentHTML("beforeend", `<a class="nameplate" href="#photo" role="button" aria-label="ALICE"></a>`);
+let photo = null, lastFocus = null;
+const closePhoto = () => {
+  if (!photo) return;
+  const el = photo; photo = null; el.classList.remove("on"); setTimeout(() => el.remove(), 350);
+  if (location.hash === "#photo") history.replaceState(null, "", location.pathname + location.search);
+  lastFocus && lastFocus.focus();
+};
+const openPhoto = () => {
+  if (photo) return;
+  lastFocus = document.activeElement;
+  photo = document.createElement("div");
+  photo.className = "photo"; photo.setAttribute("role", "dialog"); photo.setAttribute("aria-modal", "true"); photo.tabIndex = -1;
+  photo.innerHTML = `<figure><img src="img/group-photo.webp" alt="湖岸客栈竣工纪念：夜里的院子，六个人背对着坐在蒲团上看湖上的月亮，狐狸、猫、东家、猫头鹰、兔子、豹子；屋檐下挂着写着「湖岸客栈 竣工纪念 二〇二六年十二月三日」的布帘" width="1206" height="680"><figcaption>湖岸客栈 · 竣工纪念</figcaption></figure>`;
+  document.body.append(photo);
+  requestAnimationFrame(() => requestAnimationFrame(() => photo && photo.classList.add("on")));
+  photo.addEventListener("click", closePhoto); photo.focus();
+};
+document.addEventListener("click", ev => { if (ev.target.closest(".nameplate")) { ev.preventDefault(); openPhoto(); } });
+addEventListener("keydown", ev => { if (ev.key === "Escape") closePhoto(); });
+if (location.hash === "#photo") openPhoto();
 </script>
 <script src="assets/daynight.js"></script>
 </body>
