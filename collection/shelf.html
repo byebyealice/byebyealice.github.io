@@ -11,7 +11,7 @@
 <style>
 /* 博物架：一样物件管一类收藏。画是从东家的屋里截出来的博物架那一块（img/collection/shelf-day / shelf-night，1672×752，两张对齐），
    按东京时间自动换白天夜里（assets/daynight.js）。坐标按 1672×752 量。
-   收藏都记在 data/collection.json，每件写 cat（哪一类）、title，再按需要写 img / text / link / date / note。
+   收藏都记在 data/collection.json，每件写 cat（哪一类）、title，再按需要写 img / text / link / date / note；一件有好几张图就写 imgs（数组），img 只当缩略图。
    平时画上不显示任何字，鼠标移到物件上才透一团暖光、冒出分类名；画最下面（椅子地毯那一截）压一条托盘，七张小纸签。 */
 body { padding-top: 0; background: #2a1d12; }
 .home { position: fixed; z-index: 5; top: max(12px, env(safe-area-inset-top, 0px)); left: max(12px, env(safe-area-inset-left, 0px)); font-size: 13px; padding: 4px 12px; border-radius: 99px; background: rgba(26,18,10,.6); color: var(--text); text-decoration: none; }
@@ -140,7 +140,7 @@ body { padding-top: 0; background: #2a1d12; }
                     : `<p class="blank">这一格还空着，等东家放东西进来。</p>`}`;
   };
   const oneHTML = (it, fromCat) => `${fromCat ? `<button class="back" data-cat="${fromCat}">← 回${esc(CATS.find(c => c.id === fromCat).label)}</button>` : ""}
-      ${it.img ? `<img class="big" src="../${esc(it.img)}" alt="${esc(it.title)}">` : ""}
+      ${(it.imgs || (it.img ? [it.img] : [])).map((src, k) => `<img class="big" src="../${esc(src)}" alt="${k ? "" : esc(it.title)}">`).join("")}
       <h2>${esc(it.title)}</h2>${it.date ? `<div class="date">${esc(day(it.date))}</div>` : ""}
       ${it.text ? `<p>${esc(it.text)}</p>` : ""}${it.note ? `<p>${esc(it.note)}</p>` : ""}
       ${it.link ? `<a class="go" href="${esc(it.link)}" target="_blank" rel="noopener">打开 →</a>` : ""}`;

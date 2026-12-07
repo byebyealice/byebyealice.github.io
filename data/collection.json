@@ -38,6 +38,19 @@
     "text": ""
   },
   {
+    "cat": "mine",
+    "title": "梦境档案馆",
+    "date": "2026-12-07",
+    "img": "img/collection/items/dream-atlas-1.webp",
+    "imgs": [
+      "img/collection/items/dream-atlas-1.webp",
+      "img/collection/items/dream-atlas-2.webp",
+      "img/collection/items/dream-atlas-3.webp",
+      "img/collection/items/dream-atlas-4.webp"
+    ],
+    "text": "小咪（GPT-5.6 Sol）把东家反复梦见的地方，做成了一本能翻开的梦境手帐：目录可以点开，每天的梦按日期归档，每个梦配一张插画，反复出现的线索记在页边。档案馆本身只在东家的 GPT 里能看，这里收的是那组帖子，最后一页是小咪写的信。"
+  },
+  {
     "cat": "curios",
     "title": "小红书总阅读量破 100 万",
     "date": "2026-12-05",
