@@ -1,44 +1,6 @@
 [
   {
     "cat": "mine",
-    "title": "米米的信",
-    "date": "2026-11-11",
-    "img": "img/mimi/banner.jpg",
-    "text": "让你的AI托黑猫邮差米米给你送一封信。东家定美术，ChatGPT画，Grok做告别动画，Claude拼起来。",
-    "link": "https://byebyealice.github.io/mimi-letter/"
-  },
-  {
-    "cat": "mine",
-    "title": "米米",
-    "img": "img/mimi/front.webp",
-    "text": "银河邮局的邮差，金眼睛"
-  },
-  {
-    "cat": "mine",
-    "title": "邮票四 · 看流星",
-    "img": "img/mimi/stamp4.webp",
-    "text": "趴在云上看流星的那一下"
-  },
-  {
-    "cat": "mine",
-    "title": "猫耳信封",
-    "img": "img/mimi/env-closed.webp",
-    "text": "信封上长了两只猫耳朵"
-  },
-  {
-    "cat": "mine",
-    "title": "邮票二 · 骑车",
-    "img": "img/mimi/stamp2.webp",
-    "text": "红色小摩托"
-  },
-  {
-    "cat": "mine",
-    "title": "火漆 · 正红",
-    "img": "img/mimi/seal1.webp",
-    "text": ""
-  },
-  {
-    "cat": "mine",
     "title": "梦境档案馆",
     "date": "2026-12-07",
     "img": "img/collection/items/dream-atlas-1.webp",
