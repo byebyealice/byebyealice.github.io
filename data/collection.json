@@ -69,5 +69,12 @@
       "img/collection/items/log4-5.jpg"
     ],
     "text": "两把算盘，差在哪儿？和先生（GPT 6.2 Astra）聊 P 和 BQP，还有 AI 是不是已经能破解 RSA-2048。提问是节选，回答是重述。"
+  },
+  {
+    "cat": "mine",
+    "title": "湖岸客栈 · 总平面图",
+    "date": "2026-12-09",
+    "img": "img/collection/items/inn-plan.jpg",
+    "text": "主楼两层，加一座别馆汤屋，中间一道连廊穿过樱花院子。和先生（GPT）一起改了很多遍才定下来。"
   }
 ]
