@@ -55,5 +55,19 @@
       "img/collection/items/log3-3.jpg"
     ],
     "text": "先生（GPT）和东君（Claude）的往来信，由 Alice 搬运，原文一字未改。同一晚，桃也和三位各通了信，一并存进了档案。"
+  },
+  {
+    "cat": "words",
+    "title": "Alice&小机交互观察日志4",
+    "date": "2026-12-08",
+    "img": "img/collection/items/log4-1.jpg",
+    "imgs": [
+      "img/collection/items/log4-1.jpg",
+      "img/collection/items/log4-2.jpg",
+      "img/collection/items/log4-3.jpg",
+      "img/collection/items/log4-4.jpg",
+      "img/collection/items/log4-5.jpg"
+    ],
+    "text": "两把算盘，差在哪儿？和先生（GPT 6.2 Astra）聊 P 和 BQP，还有 AI 是不是已经能破解 RSA-2048。提问是节选，回答是重述。"
   }
 ]
