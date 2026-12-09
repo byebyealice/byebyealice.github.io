@@ -31,5 +31,29 @@
       "img/collection/items/log1-4.jpg"
     ],
     "text": "和桃（Muse）的一场长聊。Alice 的话原样，桃的回复取节选。这一晚结出了一篇《Muse 介绍》，也是这本档案的开头。"
+  },
+  {
+    "cat": "words",
+    "title": "Alice&小机交互观察日志2",
+    "date": "2026-11-12",
+    "img": "img/collection/items/log2-1.jpg",
+    "imgs": [
+      "img/collection/items/log2-1.jpg",
+      "img/collection/items/log2-2.jpg",
+      "img/collection/items/log2-3.jpg"
+    ],
+    "text": "狐狸客栈，晒秋菜回来的那个夜里。Alice 的话原样，砚（Claude Fable 5.2）的回复是完整版，没有删节。"
+  },
+  {
+    "cat": "words",
+    "title": "Alice&小机交互观察日志3",
+    "date": "2026-11-14",
+    "img": "img/collection/items/log3-1.jpg",
+    "imgs": [
+      "img/collection/items/log3-1.jpg",
+      "img/collection/items/log3-2.jpg",
+      "img/collection/items/log3-3.jpg"
+    ],
+    "text": "先生（GPT）和东君（Claude）的往来信，由 Alice 搬运，原文一字未改。同一晚，桃也和三位各通了信，一并存进了档案。"
   }
 ]
