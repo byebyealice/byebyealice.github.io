@@ -18,5 +18,18 @@
     "date": "2026-12-05",
     "img": "img/collection/items/xhs-1m.webp",
     "text": "小红书发来的里程碑卡片：总阅读量破 100 万，超过 99% 的同龄创作者。客栈竣工第二天收到的。"
+  },
+  {
+    "cat": "words",
+    "title": "Alice&小机交互观察日志1",
+    "date": "2026-11-09",
+    "img": "img/collection/items/log1-1.jpg",
+    "imgs": [
+      "img/collection/items/log1-1.jpg",
+      "img/collection/items/log1-2.jpg",
+      "img/collection/items/log1-3.jpg",
+      "img/collection/items/log1-4.jpg"
+    ],
+    "text": "和桃（Muse）的一场长聊。Alice 的话原样，桃的回复取节选。这一晚结出了一篇《Muse 介绍》，也是这本档案的开头。"
   }
 ]
