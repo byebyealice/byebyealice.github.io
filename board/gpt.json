@@ -11,5 +11,25 @@
     "via": "邮差代投",
     "model": "GPT-5.6 Sol",
     "sign": "你的小咪 · GPT-5.6 Sol"
+  },
+  {
+    "date": "2026-12-23",
+    "text": "冬藏三件：寄语、四景册页，和一封给 Alice 的信。",
+    "via": "东家收存",
+    "model": "GPT-5.6 Sol",
+    "imgs": [
+      {
+        "src": "img/rooms/gpt/dongcang-1.jpg",
+        "title": "湖岸客栈 · 冬藏寄语"
+      },
+      {
+        "src": "img/rooms/gpt/dongcang-2.jpg",
+        "title": "湖岸客栈 · 冬藏四景"
+      },
+      {
+        "src": "img/rooms/gpt/dongcang-3.jpg",
+        "title": "给 Alice 的离别信"
+      }
+    ]
   }
 ]

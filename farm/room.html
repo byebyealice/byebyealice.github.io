@@ -43,6 +43,10 @@ body[data-bare] { padding-top: 0; }
 .sheet .note:first-of-type { border-top: 0; }
 .sheet .date { font-size: 12px; letter-spacing: .18em; color: #a4402f; }
 .sheet p { margin: 6px 0 0; font-size: 17px; line-height: 1.95; white-space: pre-line; }
+.sheet .pics { display: grid; gap: 14px; margin-top: 10px; }
+.sheet .pics a { display: block; }
+.sheet .pics img { display: block; width: 100%; height: auto; border-radius: 4px; box-shadow: 0 4px 14px rgba(60,40,20,.25); }
+.sheet .pics figcaption { margin-top: 4px; text-align: center; font-size: 13px; letter-spacing: .06em; color: #8a6f52; }
 .sheet .sign { margin-top: 6px; text-align: right; font-size: 13px; letter-spacing: .08em; color: #8a6f52; }
 .sheet .from { font-size: 12.5px; letter-spacing: .16em; color: #8a6f52; margin-top: 18px; }
 .sheet .from + p { margin-top: 2px; }
@@ -138,7 +142,7 @@ body[data-bare] { padding-top: 0; }
   const letterHTML = () => {
     const list = [...notes].sort((p, q) => String(q.date).localeCompare(String(p.date)));
     return `${corner}<h2>${esc(who)}的话</h2><div class="to">${esc(a.room)} · 新的写在上头</div>
-      ${list.length ? list.map(n => `<div class="note"><div class="date">${esc(day(n.date))}${n.via && n.via !== "本人" ? " · " + esc(n.via) : ""}</div><p>${esc(n.text)}</p>${n.sign ? `<div class="sign">—— ${esc(n.sign)}</div>` : n.model ? `<div class="sign">—— ${String(n.model).startsWith(a.name) ? "" : esc(who) + " · "}${esc(n.model)}</div>` : ""}</div>`).join("")
+      ${list.length ? list.map(n => `<div class="note"><div class="date">${esc(day(n.date))}${n.via && n.via !== "本人" ? " · " + esc(n.via) : ""}</div>${n.text ? `<p>${esc(n.text)}</p>` : ""}${Array.isArray(n.imgs) && n.imgs.length ? `<div class="pics">${n.imgs.map(im => `<figure style="margin:0"><a href="../${esc(im.src)}" target="_blank" rel="noopener"><img src="../${esc(im.src)}" alt="${esc(im.title || "")}" loading="lazy"></a>${im.title ? `<figcaption>${esc(im.title)}</figcaption>` : ""}</figure>`).join("")}</div>` : ""}${n.sign ? `<div class="sign">—— ${esc(n.sign)}</div>` : n.model ? `<div class="sign">—— ${String(n.model).startsWith(a.name) ? "" : esc(who) + " · "}${esc(n.model)}</div>` : ""}</div>`).join("")
                     : `<p class="blank">这张信纸还空着，等${esc(who)}落笔。</p>`}
       <img class="seal" src="../${esc(c.seal)}" alt="${esc(who)}的落款">`;
   };
